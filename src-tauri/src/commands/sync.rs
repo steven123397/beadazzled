@@ -152,8 +152,11 @@ impl SyncController {
     }
 }
 
-/// How many full rebuilds a worker attempts when the journal keeps losing
-/// sequences before it reports bd as unavailable.
+/// How many consecutive full rebuilds a worker attempts when the journal
+/// keeps losing sequences or truncating before it reports bd as unavailable.
+/// A follow stretch that applied new records resets the budget; a rebuild
+/// alone does not, or an instantly re-truncating journal would spin forever.
+/// (The name predates sharing the budget with truncations.)
 const MAX_GAP_REBUILDS: u32 = 3;
 
 #[derive(Debug, PartialEq)]
@@ -161,6 +164,7 @@ enum FollowStep {
     Stop,
     Rebuild,
     GiveUp { expected: i64, got: i64 },
+    GiveUpTruncated { floor: i64 },
 }
 
 /// What the worker does after `follow` returns.
@@ -168,7 +172,10 @@ enum FollowStep {
 /// A gap means bd lost events: the engine documents that the caller must
 /// rebuild the baseline. Ending the thread instead leaves the last emitted
 /// state on `Healthy`, so the status bar claims "Live" while nothing is
-/// syncing. Rebuilding is bounded so a pathological journal cannot spin.
+/// syncing. A truncation during follow is the same kind of loss: the
+/// baseline entry point already reseeds at the truncation floor, so the
+/// worker rebuilds from scratch exactly as for a gap. Rebuilding is bounded
+/// so a pathological journal cannot spin.
 fn follow_step(outcome: &FollowOutcome, rebuilds: u32) -> FollowStep {
     match outcome {
         FollowOutcome::Gap { .. } if rebuilds < MAX_GAP_REBUILDS => FollowStep::Rebuild,
@@ -176,9 +183,25 @@ fn follow_step(outcome: &FollowOutcome, rebuilds: u32) -> FollowStep {
             expected: *expected,
             got: *got,
         },
-        // Every other outcome already emitted its own state (stopped,
-        // journal disabled, truncated, bd unavailable).
+        FollowOutcome::JournalTruncated { .. } if rebuilds < MAX_GAP_REBUILDS => {
+            FollowStep::Rebuild
+        }
+        FollowOutcome::JournalTruncated { floor } => FollowStep::GiveUpTruncated { floor: *floor },
+        // Every other outcome already emitted its own terminal state
+        // (stopped, journal disabled, bd unavailable).
         _ => FollowStep::Stop,
+    }
+}
+
+/// The rebuild budget that applies to the follow outcome just observed.
+/// A stretch that applied new records proved the journal usable again, so
+/// its budget resets; a stretch that made no progress counts against the
+/// consecutive-rebuild bound.
+fn effective_rebuilds(rebuilds: u32, progressed: bool) -> u32 {
+    if progressed {
+        0
+    } else {
+        rebuilds
     }
 }
 
@@ -194,19 +217,34 @@ fn run_sync(bridge: Arc<BdBridge>, mut sink: TauriSink, since: i64, stop: Arc<At
         }
 
         // A non-healthy baseline already emitted its state; the worker has
-        // nothing left to follow.
-        if !matches!(
-            engine.baseline(&mut sink, since),
-            BaselineOutcome::Healthy { .. }
-        ) {
-            return;
+        // nothing left to follow. The one exception is an unrecovered
+        // truncation, whose `recovered: false` state reads as "rebuilding"
+        // forever once the worker exits; replace it with an honest terminal
+        // unavailable state the user can retry from.
+        match engine.baseline(&mut sink, since) {
+            BaselineOutcome::Healthy { .. } => {}
+            BaselineOutcome::JournalTruncated {
+                floor,
+                recovered: false,
+            } => {
+                sink.state(&SyncState::BdUnavailable {
+                    error: BridgeError::new(
+                        BridgeErrorCode::Internal,
+                        format!("journal truncated at floor {floor} and could not be recovered"),
+                    ),
+                });
+                return;
+            }
+            _ => return,
         }
 
+        let seq_before_follow = engine.last_seq();
         let outcome = engine.follow(&mut sink, should_stop, thread::sleep);
-        match follow_step(&outcome, rebuilds) {
+        let budget = effective_rebuilds(rebuilds, engine.last_seq() > seq_before_follow);
+        match follow_step(&outcome, budget) {
             FollowStep::Stop => return,
             FollowStep::Rebuild => {
-                rebuilds += 1;
+                rebuilds = budget + 1;
                 // Rebuild from scratch: the missed sequences are unknown, so
                 // the safe cursor is zero; a truncated journal falls back to
                 // its floor inside the baseline.
@@ -218,6 +256,19 @@ fn run_sync(bridge: Arc<BdBridge>, mut sink: TauriSink, since: i64, stop: Arc<At
                         BridgeErrorCode::Internal,
                         format!(
                             "journal sequence gap at {got} (expected {expected}) survived {MAX_GAP_REBUILDS} rebuilds"
+                        ),
+                    ),
+                });
+                return;
+            }
+            FollowStep::GiveUpTruncated { floor } => {
+                // The truncated state emitted by follow reads as rebuilding;
+                // the worker is giving up, so say bd unavailable instead.
+                sink.state(&SyncState::BdUnavailable {
+                    error: BridgeError::new(
+                        BridgeErrorCode::Internal,
+                        format!(
+                            "journal truncated at floor {floor} survived {MAX_GAP_REBUILDS} rebuilds"
                         ),
                     ),
                 });
@@ -334,8 +385,8 @@ pub fn sync_stop(controller: State<'_, SyncController>) {
 #[cfg(test)]
 mod tests {
     use super::{
-        follow_step, should_persist, FollowStep, EVENT_CURSOR, EVENT_RECORDS, EVENT_SNAPSHOT,
-        EVENT_STATE, MAX_GAP_REBUILDS,
+        effective_rebuilds, follow_step, should_persist, FollowStep, EVENT_CURSOR, EVENT_RECORDS,
+        EVENT_SNAPSHOT, EVENT_STATE, MAX_GAP_REBUILDS,
     };
     use crate::bridge::{BridgeError, BridgeErrorCode};
     use crate::sync::FollowOutcome;
@@ -345,6 +396,10 @@ mod tests {
             expected: 7,
             got: 9,
         }
+    }
+
+    fn truncated() -> FollowOutcome {
+        FollowOutcome::JournalTruncated { floor: 12 }
     }
 
     #[test]
@@ -393,12 +448,52 @@ mod tests {
         let cases = [
             FollowOutcome::Stopped,
             FollowOutcome::JournalDisabled,
-            FollowOutcome::JournalTruncated { floor: 12 },
             FollowOutcome::BdUnavailable(BridgeError::new(BridgeErrorCode::Internal, "boom")),
         ];
 
         for outcome in cases {
             assert_eq!(follow_step(&outcome, 0), FollowStep::Stop);
         }
+    }
+
+    #[test]
+    fn a_truncation_during_follow_asks_for_a_rebuild_while_attempts_remain() {
+        for rebuilds in 0..MAX_GAP_REBUILDS {
+            assert_eq!(follow_step(&truncated(), rebuilds), FollowStep::Rebuild);
+        }
+    }
+
+    #[test]
+    fn a_truncation_that_survives_every_rebuild_gives_up_with_the_floor() {
+        assert_eq!(
+            follow_step(&truncated(), MAX_GAP_REBUILDS),
+            FollowStep::GiveUpTruncated { floor: 12 }
+        );
+    }
+
+    #[test]
+    fn a_productive_follow_stretch_resets_the_rebuild_budget() {
+        assert_eq!(effective_rebuilds(MAX_GAP_REBUILDS, true), 0);
+        assert_eq!(effective_rebuilds(0, true), 0);
+        assert_eq!(
+            follow_step(&truncated(), effective_rebuilds(MAX_GAP_REBUILDS, true)),
+            FollowStep::Rebuild
+        );
+    }
+
+    #[test]
+    fn consecutive_unproductive_truncations_exhaust_the_bounded_rebuilds() {
+        // Mirrors the worker loop: rebuild from scratch after each follow
+        // truncation that applied nothing new, then give up honestly.
+        let mut rebuilds = 0;
+        for _ in 0..MAX_GAP_REBUILDS {
+            let budget = effective_rebuilds(rebuilds, false);
+            assert_eq!(follow_step(&truncated(), budget), FollowStep::Rebuild);
+            rebuilds = budget + 1;
+        }
+        assert_eq!(
+            follow_step(&truncated(), effective_rebuilds(rebuilds, false)),
+            FollowStep::GiveUpTruncated { floor: 12 }
+        );
     }
 }

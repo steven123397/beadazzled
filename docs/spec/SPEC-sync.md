@@ -83,7 +83,7 @@ export function applyRecord(state: TicketState, record: JournalRecord): TicketSt
 | 状态 | 触发 | 行为 |
 |---|---|---|
 | `journal-disabled` | `bridge` 返回 `JOURNAL_DISABLED`（stderr note + exit 0 + 空 stdout） | 不启动跟随；写入成功后自动做一次基线；UI 显示「实时更新关闭」；设置页提供开启命令 |
-| `journal-truncated` | 首次读取或跟随中返回 `JOURNAL_TRUNCATED` | 自动重建：export → 从 `floor-1` 或 `head` 续读 → 恢复跟随；UI 显示「已重建」 |
+| `journal-truncated` | 首次读取或跟随中返回 `JOURNAL_TRUNCATED` | 自动重建：export → 从 `floor-1` 或 `head` 续读 → 恢复跟随；UI 显示「已重建」。跟随中截断走同一有界重建（与断档共用连续重建上限，有进展的跟随重置预算），超限转 `bd-unavailable` 而非永久「正在重建」 |
 | `restarting` | 跟随进程异常退出（bd 崩溃、文件锁、退出码非零） | 250ms / 500ms / 1s / 2s / 4s 退避重连；成功后清零；5 次失败转 `bd-unavailable` |
 | `bd-unavailable` | export 失败、版本不符、工作区丢失 | 保留最后一次成功的数据并标注「已过期」；不显示空列表；提供重试 |
 
