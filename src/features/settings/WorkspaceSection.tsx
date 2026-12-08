@@ -130,7 +130,7 @@ export function WorkspaceSection({ pickDirectory = defaultPicker }: WorkspaceSec
       {workspaces.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t('settings.workspaces.empty')}</p>
       ) : (
-        <ul className="divide-y divide-border rounded-md border border-border bg-raised">
+        <ul className="divide-y divide-border rounded-[var(--radius-panel)] border border-border bg-raised shadow-xs">
           {workspaces.map((entry) => {
             const isActive = entry.path === active;
             const isMissing = missing.has(entry.path);
@@ -178,7 +178,7 @@ export function WorkspaceSection({ pickDirectory = defaultPicker }: WorkspaceSec
                   >
                     {t('settings.workspaces.relocate')}
                   </Button>
-                  <Button variant="ghost" onClick={() => setConfirming(entry)} disabled={busy}>
+                  <Button variant="danger" onClick={() => setConfirming(entry)} disabled={busy}>
                     {t('settings.workspaces.remove')}
                   </Button>
                 </div>

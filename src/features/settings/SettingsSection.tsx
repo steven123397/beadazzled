@@ -29,7 +29,7 @@ export function SettingsSection({
         header
       ) : (
         <div className="flex items-center justify-between">
-          <h2 id={id} className="text-lg font-semibold">
+          <h2 id={id} className="text-lg font-medium">
             {title}
           </h2>
           {headerAction}

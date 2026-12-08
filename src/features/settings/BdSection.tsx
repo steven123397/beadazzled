@@ -100,7 +100,7 @@ export function BdSection({ pickFile = defaultPicker, copy = copyText }: BdSecti
 
   return (
     <SettingsSection id="settings-bd" title={t('settings.bd')}>
-      <div className="space-y-2 rounded-md border border-border bg-raised p-3 text-xs">
+      <div className="space-y-2 rounded-[var(--radius-panel)] border border-border bg-raised p-3 text-xs shadow-xs">
         {shown === null ? (
           <p className="text-muted-foreground">{t('settings.bd.loading')}</p>
         ) : shown.kind === 'ready' ? (

@@ -101,7 +101,7 @@ export function DiagnosticsSection({ api = defaultApi, copy = copyText }: Diagno
       <CopyNotice result={copyResult} />
       {report === null ? null : (
         <div className="space-y-3">
-          <dl className="space-y-1 rounded-md border border-border bg-raised p-3 text-xs">
+          <dl className="space-y-1 rounded-[var(--radius-panel)] border border-border bg-raised p-3 text-xs shadow-xs">
             <InfoRow label={t('settings.diagnostics.bd')} value={describeBd(report.bd)} />
             <InfoRow label={t('settings.diagnostics.workspace')} value={report.workspace ?? '-'} />
             {report.context === null ? (
