@@ -171,7 +171,7 @@ test('CI pins and verifies gitleaks and osv-scanner in the frontend job', () => 
 
 test('cargo-llvm-cov uses an exact-version cache and verifies restored binaries', () => {
   assert.match(rust, /rustup component add rustfmt clippy llvm-tools-preview/);
-  assert.match(rust, /actions\/cache@0057852bfaa89a56745cba8c7296529d2fc39830\s+# v4\.3\.0/);
+  assert.match(rust, /actions\/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9\s+# v6\.1\.0/);
   assert.match(rust, /path:\s*~\/\.cargo\/bin\/cargo-llvm-cov\.exe/);
   assert.match(
     rust,
