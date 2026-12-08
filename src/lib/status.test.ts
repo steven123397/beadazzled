@@ -13,4 +13,3 @@ test('known statuses have translated labels', () => {
 test('an unknown status shows the raw value', () => {
   expect(statusText('mystery', translate)).toBe('mystery');
 });
-

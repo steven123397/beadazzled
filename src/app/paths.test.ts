@@ -25,7 +25,7 @@ describe('paths', () => {
         expect(decodeURIComponent(segment)).toBe(projectId);
       }
       expect(listPath(projectId)).toBe(`/w/${encodeURIComponent(projectId)}/list`);
-    },
+    }
   );
 
   it('identifies issue routes correctly', () => {

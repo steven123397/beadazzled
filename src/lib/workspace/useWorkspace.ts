@@ -111,10 +111,7 @@ export function useWorkspace(api: WorkspaceApi = workspaceApi): UseWorkspace {
     (path: string) => runAction(() => api.switchTo(path)),
     [runAction, api]
   );
-  const remove = useCallback(
-    (path: string) => runAction(() => api.remove(path)),
-    [runAction, api]
-  );
+  const remove = useCallback((path: string) => runAction(() => api.remove(path)), [runAction, api]);
   const relocate = useCallback(
     (oldPath: string, newPath: string) => runAction(() => api.relocate(oldPath, newPath)),
     [runAction, api]
