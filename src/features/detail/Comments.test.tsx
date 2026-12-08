@@ -73,6 +73,14 @@ test('an empty draft cannot be submitted', () => {
   expect(onSubmit).not.toHaveBeenCalled();
 });
 
+test('the composer keeps its compact height under the Arc textarea floor', () => {
+  renderComments();
+
+  expect(screen.getByRole('textbox', { name: 'Write a comment…' })).toHaveStyle({
+    minHeight: '88px',
+  });
+});
+
 test('without a write callback there is no composer', () => {
   renderWithI18n(<Comments comments={[]} />);
 

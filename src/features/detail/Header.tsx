@@ -1,12 +1,38 @@
 import { useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import type { Issue } from '@/bindings/bd';
 import { copyText } from '@/lib/clipboard';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
 import { statusText } from '@/lib/status';
+
+/** Soft per-status tints, mirroring the status glyph tones in the rail. */
+const STATUS_VARIANTS: Record<string, BadgeVariant> = {
+  open: 'neutral',
+  in_progress: 'warning',
+  blocked: 'danger',
+  deferred: 'accent',
+  closed: 'success',
+  pinned: 'accent',
+  hooked: 'accent',
+};
+
+/** Priority pills step down from danger (P0) through warning/accent to neutral. */
+function priorityVariant(priority: number): BadgeVariant {
+  if (priority === 0) {
+    return 'danger';
+  }
+  if (priority === 1) {
+    return 'warning';
+  }
+  if (priority === 2) {
+    return 'accent';
+  }
+  return 'neutral';
+}
 
 /**
  * Page chrome pinned to the top-left of the content panel. It spans the full
@@ -26,14 +52,21 @@ export function DetailToolbar({ issue, onBack }: { issue: Issue; onBack: () => v
         ← {t('detail.back')}
       </Button>
       <span className="font-mono">{issue.id}</span>
-      <Button variant="ghost" aria-label={t('detail.copyId')} onClick={copyId}>
+      {/* IconButton is square; the copied confirmation needs its natural width. */}
+      <IconButton
+        label={t('detail.copyId')}
+        onClick={copyId}
+        style={{ width: 'auto', paddingInline: '6px' }}
+      >
         {copied ? t('clipboard.copied') : '#'}
-      </Button>
+      </IconButton>
       <span className="ml-auto flex items-center gap-2">
-        <Badge variant="outline" className="text-foreground">
+        <Badge pill variant={STATUS_VARIANTS[issue.status] ?? 'neutral'}>
           {statusText(issue.status, t)}
         </Badge>
-        <span className="tabular-nums">P{issue.priority}</span>
+        <Badge pill variant={priorityVariant(issue.priority)}>
+          P{issue.priority}
+        </Badge>
         <span>{issue.issue_type}</span>
       </span>
     </div>
@@ -57,7 +90,7 @@ export function Header({
 
   return (
     <header>
-      <h1 className="text-xl font-semibold leading-tight">
+      <h1 className="text-[20px] font-medium leading-[1.2]">
         {onEditTitle === undefined ? (
           issue.title
         ) : (
