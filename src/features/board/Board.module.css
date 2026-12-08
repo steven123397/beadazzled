@@ -1,0 +1,138 @@
+/*
+ * Board surfaces for the Arc hybrid migration. Colours and radii read the
+ * app tokens (src/styles/tokens.css maps the Arc names onto the existing
+ * palette), so every tint here is dark-safe by construction: each soft
+ * background is a color-mix of the semantic token and the ink is the same
+ * token mixed toward --foreground. Card radius 12px and column radius
+ * --radius-panel (14px) are the approved hybrid dials; heights stay fixed
+ * (--card-height 120px, w-72 columns).
+ */
+
+/* ---------- Column panel ---------- */
+
+.column {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--surface-muted) 60%, var(--background));
+  box-shadow: var(--shadow-resting);
+}
+
+.columnOver {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--accent-subtle),
+    var(--shadow-resting);
+}
+
+.columnOverRejected {
+  border-color: color-mix(in oklab, var(--danger) 50%, transparent);
+}
+
+/* Per-status count pills: 待办 info, 就绪 neutral (the base pill), 进行中
+   warning, 阻塞 danger, 已完成 success. The `other` diagnostic column keeps
+   the neutral base. */
+.countPill {
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+}
+
+.column[data-column-id='backlog'] .countPill {
+  background: color-mix(in oklab, var(--info) 16%, transparent);
+  color: color-mix(in oklab, var(--info) 78%, var(--foreground));
+}
+
+.column[data-column-id='in-progress'] .countPill {
+  background: color-mix(in oklab, var(--warning) 18%, transparent);
+  color: color-mix(in oklab, var(--warning) 70%, var(--foreground));
+}
+
+.column[data-column-id='blocked'] .countPill {
+  background: color-mix(in oklab, var(--danger) 16%, transparent);
+  color: color-mix(in oklab, var(--danger) 75%, var(--foreground));
+}
+
+.column[data-column-id='done'] .countPill {
+  background: color-mix(in oklab, var(--success) 16%, transparent);
+  color: color-mix(in oklab, var(--success) 72%, var(--foreground));
+}
+
+.skeletonCard {
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+
+/* ---------- Card ---------- */
+
+.card {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-resting);
+  transition:
+    border-color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease),
+    translate var(--motion-duration) var(--motion-ease);
+}
+
+/* The lift uses the `translate` property, never `transform`: dnd-kit owns
+   `transform` on the draggable node, and writing it here would clobber the
+   drag offset. Hover-only, so touch/pen pointers never lift a card. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-raised);
+    translate: 0 -1px;
+  }
+}
+
+.cardFocused {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface-raised));
+}
+
+/* A focused card keeps its accent border even while hovered. */
+@media (hover: hover) and (pointer: fine) {
+  .cardFocused:hover {
+    border-color: var(--accent);
+  }
+}
+
+/* Blocked chip: danger tint in both themes, readable on the focused card's
+   accent tint as well. */
+.blockedChip {
+  display: inline-flex;
+  min-width: 0;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--danger) 14%, transparent);
+  color: color-mix(in oklab, var(--danger) 75%, var(--foreground));
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* P4 is the muted end of the priority scale: soften the neutral Badge tint
+   (P3 keeps the stock secondary tone). */
+.priorityPillMuted {
+  --badge-tint: 5%;
+  --badge-foreground: var(--text-muted);
+}
+
+/* ---------- Drag overlay (the source card keeps its rotate/scale) ---------- */
+
+.overlayCard {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+}

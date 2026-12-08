@@ -1,5 +1,6 @@
 import { DragOverlay } from '@dnd-kit/core';
 
+import styles from './Board.module.css';
 import type { BoardCard } from './columns';
 import { CardBody } from './Card';
 
@@ -13,7 +14,7 @@ export function BoardDragOverlay({ card }: { card: BoardCard | null }) {
       {card === null ? null : (
         <div
           data-testid="board-drag-overlay"
-          className="flex w-72 rotate-2 scale-[1.02] flex-col rounded-md border border-border bg-raised p-2 text-xs opacity-95 shadow-popover"
+          className={`flex w-72 rotate-2 scale-[1.02] flex-col text-xs opacity-95 ${styles.overlayCard}`}
           style={{ height: 'var(--card-height)' }}
         >
           <CardBody card={card} />
