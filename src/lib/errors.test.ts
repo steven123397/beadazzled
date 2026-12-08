@@ -91,6 +91,11 @@ test.each([
   { code: 'WS_NOT_BEADS', message: 'This directory is not a beads workspace.' },
   { code: 'WS_INACCESSIBLE', message: 'This workspace cannot be read.' },
   {
+    code: 'WS_UNSUPPORTED_PATH',
+    message:
+      'This workspace path is not a local directory. Network and device paths are not supported.',
+  },
+  {
     code: 'JOURNAL_DISABLED',
     message: 'Real-time updates are off; the view was refreshed after saving.',
   },

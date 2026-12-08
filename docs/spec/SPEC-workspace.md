@@ -46,10 +46,11 @@ export type BdStatus =
 添加工作区：
 
 1. 用户选择目录（目录选择器，或从最近列表恢复）。
-2. 运行 `bd -C <dir> context --json`（超时 10s）：
+2. 路径策略检查（纯字符串判定，不触网）：仅本地盘绝对路径放行（含 `\\?\` 扩展本地前缀）；UNC（`\\server\share`、`//server/share`、`\\?\UNC\...`）、device 前缀（`\\.\...`）与相对路径直接拒绝，错误码 `WS_UNSUPPORTED_PATH`，注册表不变，且不做任何文件系统访问（避免 SMB 探测触发网络等待与认证）。bd 返回的 `repo_root` 同样过检，非法不登记。
+3. 运行 `bd -C <dir> context --json`（超时 10s）：
    - 成功 → 取 `repo_root` 作为规范路径（用户可能选中子目录），取 `project_id` 作为身份；
    - `WS_NOT_BEADS` / `WS_INACCESSIBLE` → 拒绝添加并显示原因。
-3. 以 `repo_root` 的规范化绝对路径去重；已存在则直接切换，不重复登记。
+4. 以 `repo_root` 的规范化绝对路径去重；已存在则直接切换，不重复登记。
 
 身份与检查点：
 
@@ -121,6 +122,7 @@ export type WorkspaceEntry = {
 10. **路径健壮**：含空格、中文、长路径的工作区可添加、切换、读取。
 11. **无 secret**：注册表与日志中不出现 token、密码、私钥（gitleaks + 单测断言字段白名单）。
 12. **启动预算**：shell 在 bd 校验完成前即可交互；bd 校验不阻塞首屏（骨架屏 + 状态栏）。
+13. **路径策略**：UNC/device/相对路径在任何文件系统访问前被拒（`WS_UNSUPPORTED_PATH`，注册表不变）；本地盘路径（含扩展本地前缀）放行；真 UNC 仓库不受支持（见 Boundaries）。
 
 ## Module Commands
 
@@ -135,6 +137,7 @@ src-tauri/src/workspace/
   discovery.rs     bd 路径解析、版本校验、缓存
   registry.rs      AppConfig 读写、原子写、损坏恢复
   validate.rs      context 调用与工作区身份
+  path_policy.rs   本地路径纯字符串策略（拒绝 UNC/device，不触网）
 src/lib/workspace/
   useWorkspace.ts  当前工作区、切换、状态
   recent.ts        最近列表与展示
@@ -149,9 +152,9 @@ tests/fixtures/workspace/  context 样本、损坏配置样本
 
 ## Boundaries
 
-- **Always**：添加前用 bd 校验；检查点绑定 project_id；原子写；损坏可恢复。
+- **Always**：添加/切换/写入前先过纯字符串本地路径检查；添加前用 bd 校验；检查点绑定 project_id；原子写；损坏可恢复。
 - **Ask first**：支持 bd server 模式、显示多活动工作区、改变注册表位置或字段。
-- **Never**：捆绑 bd；读取 `.beads/embeddeddolt/`；在注册表存密钥；静默丢弃损坏配置；自动删除用户目录。
+- **Never**：捆绑 bd；读取 `.beads/embeddeddolt/`；在注册表存密钥；静默丢弃损坏配置；自动删除用户目录；把 UNC/device 路径登记为工作区（真 UNC 仓库不受支持，需要时先走 Ask first）。
 
 ## Open Questions
 

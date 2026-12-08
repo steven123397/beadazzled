@@ -224,12 +224,13 @@ fn workspace_context_fixture_keeps_unknown_fields() {
 
 #[test]
 fn bridge_error_codes_match_the_spec() {
-    const EXPECTED: [&str; 15] = [
+    const EXPECTED: [&str; 16] = [
         "BD_NOT_FOUND",
         "BD_NOT_EXECUTABLE",
         "BD_VERSION_UNSUPPORTED",
         "WS_NOT_BEADS",
         "WS_INACCESSIBLE",
+        "WS_UNSUPPORTED_PATH",
         "BD_TIMEOUT",
         "BD_EXIT_NONZERO",
         "BD_LOCKED",

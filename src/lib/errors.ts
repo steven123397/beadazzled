@@ -10,6 +10,8 @@ const MESSAGES: Partial<Record<BridgeErrorCode, string>> = {
   BD_VERSION_UNSUPPORTED: 'This bd version is unsupported; update bd and try again.',
   WS_NOT_BEADS: 'This directory is not a beads workspace.',
   WS_INACCESSIBLE: 'This workspace cannot be read.',
+  WS_UNSUPPORTED_PATH:
+    'This workspace path is not a local directory. Network and device paths are not supported.',
   JOURNAL_DISABLED: 'Real-time updates are off; the view was refreshed after saving.',
 };
 

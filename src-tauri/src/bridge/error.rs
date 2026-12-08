@@ -44,7 +44,7 @@ pub(crate) fn version_unsupported(found: &str, min: &str) -> BridgeError {
     )
 }
 
-/// The 15 codes from `SPEC-bridge.md`.
+/// The 16 codes from `SPEC-bridge.md`, plus `WsUnsupportedPath` (see `SPEC-workspace.md`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum BridgeErrorCode {
@@ -53,6 +53,7 @@ pub enum BridgeErrorCode {
     BdVersionUnsupported,
     WsNotBeads,
     WsInaccessible,
+    WsUnsupportedPath,
     BdTimeout,
     BdExitNonzero,
     BdLocked,
@@ -66,12 +67,13 @@ pub enum BridgeErrorCode {
 }
 
 impl BridgeErrorCode {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 16] = [
         Self::BdNotFound,
         Self::BdNotExecutable,
         Self::BdVersionUnsupported,
         Self::WsNotBeads,
         Self::WsInaccessible,
+        Self::WsUnsupportedPath,
         Self::BdTimeout,
         Self::BdExitNonzero,
         Self::BdLocked,
@@ -92,6 +94,7 @@ impl BridgeErrorCode {
             Self::BdVersionUnsupported => "BD_VERSION_UNSUPPORTED",
             Self::WsNotBeads => "WS_NOT_BEADS",
             Self::WsInaccessible => "WS_INACCESSIBLE",
+            Self::WsUnsupportedPath => "WS_UNSUPPORTED_PATH",
             Self::BdTimeout => "BD_TIMEOUT",
             Self::BdExitNonzero => "BD_EXIT_NONZERO",
             Self::BdLocked => "BD_LOCKED",

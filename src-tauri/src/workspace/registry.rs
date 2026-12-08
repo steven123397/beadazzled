@@ -13,6 +13,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::path_policy::is_local_path;
 use crate::util::unix_secs_now;
 
 /// Bumped only when the on-disk shape changes incompatibly.
@@ -227,11 +228,13 @@ impl AppConfig {
         true
     }
 
-    /// Entries whose directory no longer exists.
+    /// Entries whose directory no longer exists. Non-local entries are
+    /// reported missing without touching the filesystem, so a legacy network
+    /// path cannot stall every snapshot on an SMB lookup.
     pub fn missing_workspaces(&self) -> Vec<&WorkspaceEntry> {
         self.workspaces
             .iter()
-            .filter(|entry| !Path::new(&entry.path).is_dir())
+            .filter(|entry| !is_local_path(&entry.path) || !Path::new(&entry.path).is_dir())
             .collect()
     }
 
@@ -586,6 +589,15 @@ mod tests {
         let missing = config.missing_workspaces();
         assert_eq!(missing.len(), 1);
         assert_eq!(missing[0].path, "D:/definitely/not/here");
+    }
+    #[test]
+    fn network_paths_are_flagged_missing_without_touching_the_filesystem() {
+        let mut config = AppConfig::default();
+        config.add_workspace(entry(r"\\server\share\repo", "p1", NOW));
+
+        let missing = config.missing_workspaces();
+        assert_eq!(missing.len(), 1);
+        assert_eq!(missing[0].path, r"\\server\share\repo");
     }
 
     #[test]

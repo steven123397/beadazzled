@@ -43,7 +43,7 @@ issue: Issue | null, dep?: JournalDep, comment?: JournalComment, [key: string]: 
 
 export type WorkspaceContext = { project_id: string, bd_version: string, dolt_mode: string, schema_version: number, [key: string]: unknown };
 
-export type BridgeErrorCode = "BD_NOT_FOUND" | "BD_NOT_EXECUTABLE" | "BD_VERSION_UNSUPPORTED" | "WS_NOT_BEADS" | "WS_INACCESSIBLE" | "BD_TIMEOUT" | "BD_EXIT_NONZERO" | "BD_LOCKED" | "BD_SCHEMA_MISMATCH" | "JOURNAL_DISABLED" | "JOURNAL_TRUNCATED" | "BD_PARSE_FAILED" | "BD_OUTPUT_TOO_LARGE" | "WRITE_CONFLICT" | "INTERNAL";
+export type BridgeErrorCode = "BD_NOT_FOUND" | "BD_NOT_EXECUTABLE" | "BD_VERSION_UNSUPPORTED" | "WS_NOT_BEADS" | "WS_INACCESSIBLE" | "WS_UNSUPPORTED_PATH" | "BD_TIMEOUT" | "BD_EXIT_NONZERO" | "BD_LOCKED" | "BD_SCHEMA_MISMATCH" | "JOURNAL_DISABLED" | "JOURNAL_TRUNCATED" | "BD_PARSE_FAILED" | "BD_OUTPUT_TOO_LARGE" | "WRITE_CONFLICT" | "INTERNAL";
 
 export type BridgeError = { code: BridgeErrorCode, 
 /**
