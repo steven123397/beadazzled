@@ -161,7 +161,7 @@ jobs:
           [System.IO.File]::WriteAllText($notesPath, "$sourceNotes`n$verification`n")
           "RELEASE_NOTES_PATH=$notesPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-          npm run make:latest -- --installer "$env:INSTALLER_PATH" --notes-file "$env:RELEASE_NOTES_PATH"
+          npm run make:latest -- --installer "$env:INSTALLER_PATH" --notes-file "$notesPath"
           npm run verify:release -- --installer "$env:INSTALLER_PATH"
 
       - name: Check installer size
