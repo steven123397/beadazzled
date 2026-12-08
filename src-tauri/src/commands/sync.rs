@@ -22,12 +22,21 @@ use crate::util::lock;
 pub const EVENT_SNAPSHOT: &str = "sync:snapshot";
 pub const EVENT_RECORDS: &str = "sync:records";
 pub const EVENT_STATE: &str = "sync:state";
+pub const EVENT_CURSOR: &str = "sync:cursor";
 
 /// The export snapshot plus the checkpoint it was taken from.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SnapshotEvent {
     pub issues: Vec<Issue>,
+    pub since: i64,
+}
+
+/// Lightweight cursor reset after a journal truncation retry; `since` is
+/// the reseeded floor (`floor - 1`) the consumer must adopt as `lastSeq`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CursorEvent {
     pub since: i64,
 }
 
@@ -105,6 +114,7 @@ impl SyncController {
             generation,
             current: Arc::clone(&self.generation),
             persist: Arc::clone(&self.persist),
+            persisted_seq: -1,
         };
         let bridge_thread = Arc::clone(&bridge);
         let stop_thread = Arc::clone(&stop);
@@ -223,6 +233,16 @@ struct TauriSink {
     generation: u64,
     current: Arc<AtomicU64>,
     persist: Arc<Mutex<()>>,
+    /// Last seq this sink handed to the checkpoint writer; -1 before any.
+    persisted_seq: i64,
+}
+
+/// Whether `seq` must be persisted given the last seq already persisted.
+/// The same seq written by both `records` and the following `state` call is
+/// a duplicate; a rollback to a lower seq (a rebuild that replays fewer
+/// events) is a real change and must be written.
+fn should_persist(persisted_seq: i64, seq: i64) -> bool {
+    persisted_seq != seq
 }
 
 impl TauriSink {
@@ -230,16 +250,18 @@ impl TauriSink {
         self.generation == self.current.load(Ordering::SeqCst)
     }
 
-    fn persist(&self, seq: i64) {
+    fn persist(&mut self, seq: i64) {
         // The liveness check and the write are one critical section: `stop`
         // bumps the generation and then takes this lock, so a worker from the
         // previous generation can never write a checkpoint afterwards.
         let _guard = lock(&self.persist);
-        if !self.alive() {
+        if !self.alive() || !should_persist(self.persisted_seq, seq) {
             return;
         }
         if let Some(service) = self.app.try_state::<WorkspaceService>() {
-            let _ = service.set_checkpoint(&self.workspace, seq);
+            if service.set_checkpoint(&self.workspace, seq) {
+                self.persisted_seq = seq;
+            }
         }
     }
 }
@@ -256,6 +278,13 @@ impl SyncSink for TauriSink {
                 since,
             },
         );
+    }
+
+    fn cursor(&mut self, since: i64) {
+        if !self.alive() {
+            return;
+        }
+        let _ = self.app.emit(EVENT_CURSOR, CursorEvent { since });
     }
 
     fn records(&mut self, records: &[JournalRecord]) {
@@ -305,7 +334,8 @@ pub fn sync_stop(controller: State<'_, SyncController>) {
 #[cfg(test)]
 mod tests {
     use super::{
-        follow_step, FollowStep, EVENT_RECORDS, EVENT_SNAPSHOT, EVENT_STATE, MAX_GAP_REBUILDS,
+        follow_step, should_persist, FollowStep, EVENT_CURSOR, EVENT_RECORDS, EVENT_SNAPSHOT,
+        EVENT_STATE, MAX_GAP_REBUILDS,
     };
     use crate::bridge::{BridgeError, BridgeErrorCode};
     use crate::sync::FollowOutcome;
@@ -322,6 +352,22 @@ mod tests {
         assert_eq!(EVENT_SNAPSHOT, "sync:snapshot");
         assert_eq!(EVENT_RECORDS, "sync:records");
         assert_eq!(EVENT_STATE, "sync:state");
+        assert_eq!(EVENT_CURSOR, "sync:cursor");
+    }
+
+    #[test]
+    fn the_same_seq_is_not_persisted_twice() {
+        assert!(!should_persist(5, 5));
+        assert!(!should_persist(-1, -1));
+        assert!(!should_persist(0, 0));
+    }
+
+    #[test]
+    fn a_new_or_rolled_back_seq_must_be_persisted() {
+        assert!(should_persist(-1, 0));
+        assert!(should_persist(5, 6));
+        assert!(should_persist(5, 4), "a rollback is a real change");
+        assert!(should_persist(5, 0));
     }
 
     #[test]

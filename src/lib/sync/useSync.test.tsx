@@ -4,7 +4,7 @@ import { expect, test, vi } from 'vitest';
 import type { Issue, JournalRecord, SyncState } from '@/bindings/bd';
 import { makeIssue, TEST_TS } from '@/test/fixtures';
 
-import type { SyncApi, SyncEvent, SyncSnapshot } from './api';
+import type { SyncApi, SyncCursor, SyncEvent, SyncSnapshot } from './api';
 import { useSync } from './useSync';
 
 function issue(id: string, title = `Issue ${id}`, updatedAt = TEST_TS): Issue {
@@ -84,6 +84,35 @@ test('a sequence gap asks the backend for a fresh baseline', async () => {
 
   await waitFor(() => expect(fake.refresh).toHaveBeenCalledWith('/repo/p1'));
   expect(result.current.issues).toHaveLength(1);
+});
+
+test('a cursor event reseeds lastSeq without replacing the snapshot issues', async () => {
+  const fake = fakeApi();
+  const { result } = renderHook(() =>
+    useSync({ workspace: '/repo/p1', ready: true, api: fake.api })
+  );
+  await waitFor(() => expect(fake.start).toHaveBeenCalled());
+
+  act(() => {
+    fake.emit('snapshot', { issues: [issue('bza-1')], since: 5 } satisfies SyncSnapshot);
+  });
+  act(() => {
+    fake.emit('records', [record(6, issue('bza-1', 'Updated'))]);
+  });
+  expect(result.current.lastSeq).toBe(6);
+
+  act(() => {
+    fake.emit('cursor', { since: 4 } satisfies SyncCursor);
+  });
+  expect(result.current.lastSeq).toBe(4);
+  expect(result.current.issues.map((item) => item.id)).toEqual(['bza-1']);
+  expect(result.current.issues[0]?.title).toBe('Updated');
+
+  act(() => {
+    fake.emit('records', [record(5, issue('bza-1', 'After cursor'))]);
+  });
+  expect(result.current.issues[0]?.title).toBe('After cursor');
+  expect(fake.refresh).not.toHaveBeenCalled();
 });
 
 test('stops the worker on unmount and when the workspace disappears', async () => {
@@ -178,13 +207,13 @@ test('unmounting during listener setup unsubscribes without starting', async () 
   const { unmount } = renderHook(() =>
     useSync({ workspace: '/repo/p1', ready: true, api: fake.api })
   );
-  await waitFor(() => expect(listen).toHaveBeenCalledTimes(3));
+  await waitFor(() => expect(listen).toHaveBeenCalledTimes(4));
 
   unmount();
   act(() => release());
 
   await waitFor(() => {
-    expect(unlisteners).toHaveLength(3);
+    expect(unlisteners).toHaveLength(4);
     for (const unlisten of unlisteners) {
       expect(unlisten).toHaveBeenCalledTimes(1);
     }

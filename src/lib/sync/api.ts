@@ -8,6 +8,7 @@ export const SYNC_EVENTS = {
   snapshot: 'sync:snapshot',
   records: 'sync:records',
   state: 'sync:state',
+  cursor: 'sync:cursor',
 } as const;
 
 export type SyncEvent = keyof typeof SYNC_EVENTS;
@@ -15,6 +16,11 @@ export type SyncEvent = keyof typeof SYNC_EVENTS;
 /** The payload emitted after `bd export`; `since` seeds the journal cursor. */
 export type SyncSnapshot = {
   issues: Issue[];
+  since: number;
+};
+
+/** Lightweight cursor reset; `since` reseeds `lastSeq` without a snapshot. */
+export type SyncCursor = {
   since: number;
 };
 

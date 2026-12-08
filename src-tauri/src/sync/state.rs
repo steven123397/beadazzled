@@ -57,6 +57,13 @@ pub trait SyncSink {
     /// the checkpoint the snapshot was taken at (0 for a first run or rebuild),
     /// so the consumer can seed its journal cursor correctly.
     fn snapshot(&mut self, issues: &[Issue], since: i64);
+    /// Lightweight cursor reset to `since`, without re-emitting the snapshot.
+    /// Used when a truncated journal retry reseeds the consumer's cursor at
+    /// the truncation floor. The default discards it so test sinks that do
+    /// not care about cursors need not change.
+    fn cursor(&mut self, since: i64) {
+        let _ = since;
+    }
     /// Journal records in ascending seq order, already filtered for idempotency.
     fn records(&mut self, records: &[JournalRecord]);
     /// Every state transition, including the initial loading state.
@@ -70,6 +77,8 @@ pub struct RecordingSink {
     pub snapshots: Vec<Vec<Issue>>,
     /// The cursor each snapshot was emitted with, in order.
     pub snapshot_since: Vec<i64>,
+    /// The lightweight cursor resets emitted, in order.
+    pub cursors: Vec<i64>,
     pub records: Vec<JournalRecord>,
     pub states: Vec<SyncState>,
 }
@@ -79,6 +88,10 @@ impl SyncSink for RecordingSink {
     fn snapshot(&mut self, issues: &[Issue], since: i64) {
         self.snapshots.push(issues.to_vec());
         self.snapshot_since.push(since);
+    }
+
+    fn cursor(&mut self, since: i64) {
+        self.cursors.push(since);
     }
 
     fn records(&mut self, records: &[JournalRecord]) {

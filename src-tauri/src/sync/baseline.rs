@@ -251,10 +251,11 @@ impl<S: SyncSource> SyncEngine<S> {
                 ) {
                     FailureAction::Retry => {
                         // The cursor jumped back to the truncation floor. The
-                        // store must learn that, or it keeps `lastSeq` at the
-                        // original `since`, treats the retried records as a
-                        // gap, and triggers a second full baseline.
-                        sink.snapshot(&issues, journal_since);
+                        // store must learn that without re-emitting the whole
+                        // snapshot, or it keeps `lastSeq` at the original
+                        // `since`, treats the retried records as a gap, and
+                        // triggers a second full baseline.
+                        sink.cursor(journal_since);
                         continue;
                     }
                     FailureAction::Done(outcome) => return outcome,
@@ -702,6 +703,10 @@ mod tests {
             self.inner.snapshot(issues, _since);
         }
 
+        fn cursor(&mut self, since: i64) {
+            self.inner.cursor(since);
+        }
+
         fn records(&mut self, records: &[JournalRecord]) {
             self.inner.records(records);
             self.seen.set(self.inner.records.len());
@@ -838,7 +843,7 @@ mod tests {
     }
 
     #[test]
-    fn truncation_recovery_re_emits_the_snapshot_at_the_floor() {
+    fn truncation_recovery_emits_a_lightweight_cursor_at_the_floor() {
         let source = FakeSource::with_export(vec![issue("a")])
             .once(Err(truncated(5, 20)))
             .once(Ok((5_i64..=6).map(|seq| record(seq, "a")).collect()));
@@ -848,9 +853,11 @@ mod tests {
         let outcome = engine.baseline(&mut sink, 0);
 
         assert_eq!(outcome, BaselineOutcome::Healthy { applied: 2 });
+        assert_eq!(sink.snapshots.len(), 1, "the snapshot is not re-emitted");
+        assert_eq!(sink.snapshot_since, vec![0]);
         assert_eq!(
-            sink.snapshot_since,
-            vec![0, 4],
+            sink.cursors,
+            vec![4],
             "the store must be reseeded at floor - 1 or the retried records look like a gap"
         );
         assert_eq!(seqs(&sink.records), vec![5, 6]);

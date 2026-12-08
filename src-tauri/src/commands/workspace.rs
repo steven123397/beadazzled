@@ -270,7 +270,7 @@ impl WorkspaceService {
         if !state.config.set_checkpoint(path, checkpoint) {
             return false;
         }
-        self.commit(&state);
+        self.writer.queue(state.config.clone());
         true
     }
 

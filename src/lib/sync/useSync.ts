@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { Issue, JournalRecord, SyncState } from '@/bindings/bd';
 import { internalError, isBridgeError } from '@/lib/errors';
 
-import { syncApi, type SyncApi, type SyncSnapshot } from './api';
+import { syncApi, type SyncApi, type SyncCursor, type SyncSnapshot } from './api';
 import { createTicketStore, type TicketStore } from './store';
 
 const LOADING: SyncState = { kind: 'loading', step: 'export' };
@@ -90,6 +90,11 @@ export function useSync({
         api.listen<SyncState>('state', (next) => {
           if (!cancelled) {
             setState(next);
+          }
+        }),
+        api.listen<SyncCursor>('cursor', (payload) => {
+          if (!cancelled) {
+            store.resetCursor(payload.since);
           }
         }),
       ]);
