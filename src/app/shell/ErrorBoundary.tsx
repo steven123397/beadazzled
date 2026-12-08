@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { copyText, type CopyResult } from '@/lib/clipboard';
 
 type Props = {
@@ -50,24 +51,22 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div
         role="alert"
-        className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background p-8 text-foreground"
+        className="flex min-h-screen flex-col items-center justify-center bg-background p-8 text-foreground"
       >
-        <h1 className="text-lg font-semibold">{this.props.title}</h1>
-        <p className="font-mono text-sm text-destructive">
-          {error.name}: {error.message}
-        </p>
-        <button
-          type="button"
-          onClick={this.copyDiagnostics}
-          className="rounded border border-border px-3 py-1 text-sm"
-        >
-          {this.props.copyLabel}
-        </button>
-        {notice === undefined ? null : (
-          <p role="status" aria-live="polite" className="text-xs text-muted-foreground">
-            {notice}
+        <div className="w-full max-w-md space-y-3 rounded-[var(--radius-panel)] border border-border bg-raised p-6 text-center shadow-md">
+          <h1 className="text-lg font-semibold">{this.props.title}</h1>
+          <p className="font-mono text-sm break-words text-destructive">
+            {error.name}: {error.message}
           </p>
-        )}
+          <Button variant="secondary" size="md" onClick={this.copyDiagnostics}>
+            {this.props.copyLabel}
+          </Button>
+          {notice === undefined ? null : (
+            <p role="status" aria-live="polite" className="text-xs text-muted-foreground">
+              {notice}
+            </p>
+          )}
+        </div>
       </div>
     );
   }

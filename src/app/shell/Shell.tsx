@@ -304,7 +304,7 @@ export function Shell({
         <Sidebar project={project} collapsed={sidebarCollapsed} />
         {/* The content column is its own panel: the sidebar sits on the app
             background, and every screen paints inside this card. */}
-        <main className="thin-scrollbar ml-2 mt-2 min-w-0 flex-1 overflow-auto rounded-lg border border-border bg-card shadow-xs">
+        <main className="thin-scrollbar ml-2 mt-2 min-w-0 flex-1 overflow-auto rounded-[var(--radius-panel)] border border-border bg-card shadow-xs">
           <AppRefreshProvider value={appRefresh}>
             <Outlet />
           </AppRefreshProvider>

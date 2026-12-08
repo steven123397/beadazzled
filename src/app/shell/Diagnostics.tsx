@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { DialogSurface } from '@/components/ui/modal';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { describeSyncState } from '@/lib/sync/labels';
@@ -39,13 +40,13 @@ export function Diagnostics({
   return (
     <div
       data-diagnostics-backdrop
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-[var(--scrim-soft)] p-4"
       onClick={onClose}
     >
       <DialogSurface
         aria-labelledby="diagnostics-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-md space-y-3 rounded-lg border border-border bg-raised p-4 text-foreground shadow-lg"
+        className="w-full max-w-md space-y-3 rounded-[var(--radius-panel)] border border-border bg-raised p-4 text-foreground shadow-popover"
       >
         <h2 id="diagnostics-title" className="text-base font-semibold">
           {t('diagnostics.title')}
@@ -71,20 +72,12 @@ export function Diagnostics({
           ) : null}
         </div>
         <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCopy}
-            className="rounded border border-border px-3 py-1 text-xs text-foreground"
-          >
+          <Button variant="secondary" size="sm" onClick={onCopy}>
             {t('diagnostics.copy')}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded border border-border px-3 py-1 text-xs text-muted-foreground"
-          >
+          </Button>
+          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onClose}>
             {t('diagnostics.close')}
-          </button>
+          </Button>
         </div>
       </DialogSurface>
     </div>

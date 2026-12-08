@@ -1,8 +1,12 @@
+import { FolderOpen } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import type { BdStatus, WorkspaceSnapshot } from '@/bindings/bd';
 import { listPath } from '@/app/paths';
+import { EmptyState } from '@/components/arc/empty-state/empty-state';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
 import { SkeletonScreen } from './SkeletonScreen';
@@ -32,49 +36,54 @@ export function Welcome() {
     return <Navigate to={listPath(project.projectId)} replace />;
   }
 
+  const description = blockerReason(t, snapshot, bd, error, reason);
+
   return (
-    <section aria-labelledby="welcome-title" className="mx-auto max-w-xl space-y-3 p-8">
-      <h1 id="welcome-title" className="text-xl font-semibold">
-        {t('welcome.title')}
-      </h1>
-      <p className="text-sm text-muted-foreground">
-        {blockerReason(t, snapshot, bd, error, reason)}
-      </p>
-      {snapshot !== null && snapshot.missing.length > 0 ? (
-        <p className="text-sm text-warning">
-          {t('welcome.missingWorkspaces', { paths: snapshot.missing.join(', ') })}
-        </p>
-      ) : null}
-      {snapshot?.corruptBackup !== null && snapshot?.corruptBackup !== undefined ? (
-        <p className="text-sm text-warning">
-          {t('welcome.corruptBackup', { path: snapshot.corruptBackup })}
-        </p>
-      ) : null}
-      {bd?.kind === 'not-found' ? (
-        <code className="block select-all rounded border border-border bg-muted px-3 py-2 font-mono text-xs text-foreground">
-          {t('welcome.installCommand')}
-        </code>
-      ) : null}
-      <button
-        type="button"
-        onClick={() => {
-          void reload();
-          void refreshBd();
-        }}
-        className="rounded border border-border px-3 py-1 text-sm text-foreground"
-      >
-        {t('welcome.retry')}
-      </button>
+    <div className="mx-auto w-full max-w-xl space-y-4 p-6">
+      <div className="rounded-[var(--radius-panel)] border border-border bg-raised shadow-md">
+        <EmptyState
+          icon={<FolderOpen aria-hidden="true" className="size-6" />}
+          title={t('welcome.title')}
+          description={description}
+          action={
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => {
+                void reload();
+                void refreshBd();
+              }}
+            >
+              {t('welcome.retry')}
+            </Button>
+          }
+        />
+      </div>
 
       <section
         aria-labelledby="welcome-workspace"
-        className="space-y-2 border-t border-border pt-3"
+        className="space-y-3 rounded-[var(--radius-panel)] border border-border bg-raised p-5 shadow-md"
       >
         <h2 id="welcome-workspace" className="text-sm font-medium">
           {t('welcome.choose')}
         </h2>
         {bd !== null && bd.kind !== 'ready' ? (
           <p className="text-xs text-muted-foreground">{t('welcome.bdNotReady')}</p>
+        ) : null}
+        {bd?.kind === 'not-found' ? (
+          <code className="block select-all rounded-[var(--radius-control)] border border-border bg-muted px-3 py-2 font-mono text-xs text-foreground">
+            {t('welcome.installCommand')}
+          </code>
+        ) : null}
+        {snapshot !== null && snapshot.missing.length > 0 ? (
+          <p className="rounded-[var(--radius-control)] bg-[color-mix(in_oklab,var(--warning)_12%,transparent)] px-3 py-2 text-sm text-warning">
+            {t('welcome.missingWorkspaces', { paths: snapshot.missing.join(', ') })}
+          </p>
+        ) : null}
+        {snapshot?.corruptBackup !== null && snapshot?.corruptBackup !== undefined ? (
+          <p className="rounded-[var(--radius-control)] bg-[color-mix(in_oklab,var(--warning)_12%,transparent)] px-3 py-2 text-sm text-warning">
+            {t('welcome.corruptBackup', { path: snapshot.corruptBackup })}
+          </p>
         ) : null}
         <form
           className="flex gap-2"
@@ -96,24 +105,24 @@ export function Welcome() {
             });
           }}
         >
-          <label htmlFor="workspace-path" className="sr-only">
-            {t('welcome.pathPlaceholder')}
-          </label>
-          <input
+          <Input
             id="workspace-path"
+            aria-label={t('welcome.pathPlaceholder')}
             value={path}
             onChange={(event) => setPath(event.target.value)}
             placeholder={t('welcome.pathPlaceholder')}
             spellCheck={false}
-            className="min-w-0 flex-1 rounded border border-border bg-background px-2 py-1 font-mono text-xs text-foreground"
+            controlSize="md"
+            className="min-w-0 flex-1 font-mono text-xs"
           />
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            size="md"
             disabled={busy || path.trim() === '' || bd?.kind !== 'ready'}
-            className="rounded border border-border px-3 py-1 text-sm text-foreground disabled:opacity-50"
           >
             {t('welcome.add')}
-          </button>
+          </Button>
         </form>
         {snapshot !== null && snapshot.config.workspaces.length > 0 ? (
           <div className="space-y-1">
@@ -137,7 +146,7 @@ export function Welcome() {
                         });
                       }}
                       disabled={busy || gone}
-                      className="flex w-full items-baseline justify-between gap-3 rounded border border-border px-2 py-1 text-left text-sm text-foreground disabled:opacity-50"
+                      className="flex w-full items-baseline justify-between gap-3 rounded-[var(--radius-control)] border border-border px-3 py-2 text-left text-sm text-foreground transition-colors hover:border-border-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
                     >
                       <span>{workspace.name}</span>
                       <span className="truncate font-mono text-xs text-muted-foreground">
@@ -151,7 +160,7 @@ export function Welcome() {
           </div>
         ) : null}
       </section>
-    </section>
+    </div>
   );
 }
 
