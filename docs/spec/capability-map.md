@@ -181,7 +181,7 @@ bridge → workspace, sync, writes → shell → list → detail → board → s
 | 契约 | 归属 spec | 消费者 |
 |---|---|---|
 | bd 命令、argv、输出解析、错误码、类型绑定 | `SPEC-bridge` | 所有模块 |
-| 实时性状态机、事件应用语义、快照/增量一致性 | `SPEC-sync` | shell、list、detail、board |
+| 实时性状态机、事件应用语义、快照/增量一致性（含 `sync:cursor` 轻量游标重置事件） | `SPEC-sync` | shell、list、detail、board |
 | 写命令映射、队列、竞争守卫、回声等待、状态修改守卫（依赖拦截） | `SPEC-writes` | detail、board |
 | 工作区注册表、bd 发现与版本 | `SPEC-workspace` | shell、settings |
 | 路由、快捷键、主题令牌、i18n 键 | `SPEC-shell` | list、detail、board、settings |

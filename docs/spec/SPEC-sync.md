@@ -50,7 +50,7 @@ UI 映射：healthy → 绿点；journal-disabled / restarting → 黄点 +「�
 2. **journal 补齐**：按检查点 `since` 做一次 `journal(since, follow=false)`：
    - 有检查点且 `project_id` 未变 → `since = 检查点 seq`；
    - 首次打开（无检查点）→ `since = 0`（bd 没有更便宜的「末尾在哪」查询，研究已确认）；
-   - 裁剪错误 → 使用错误里的 `floor - 1` 重试一次，并将状态标为 `journal-truncated`（`recovered=true` 表示已用已知间隔续上）；
+   - 裁剪错误 → 使用错误里的 `floor - 1` 重试一次，并将状态标为 `journal-truncated`（`recovered=true` 表示已用已知间隔续上）；重试只发轻量游标事件 `sync:cursor {since: floor - 1}`（前端 `resetCursor` 只更新 `lastSeq` 并清空 `issueSeq`，不重发整表快照，基线首帧快照保留）；
    - **读取上限（已定）**：一次性读取最多 **50,000 条或 8 秒**（先到者为准）。达到上限不算失败：以已读到的最大 seq 作为跟随起点，剩余积压由 `follow` 继续流入。由于下面的「单调新鲜度」规则，回放旧记录不会把较新的快照状态改回去。
 3. **应用**：按 seq 升序应用记录；记录携带的是变更后的完整 issue 状态，因此快照 + 补齐的最终状态一致。
 4. **跟随**：以应用到的最大 seq 为 `since` 启动 `journal(maxSeq, follow=true)`。
@@ -83,7 +83,7 @@ export function applyRecord(state: TicketState, record: JournalRecord): TicketSt
 | 状态 | 触发 | 行为 |
 |---|---|---|
 | `journal-disabled` | `bridge` 返回 `JOURNAL_DISABLED`（stderr note + exit 0 + 空 stdout） | 不启动跟随；写入成功后自动做一次基线；UI 显示「实时更新关闭」；设置页提供开启命令 |
-| `journal-truncated` | 首次读取或跟随中返回 `JOURNAL_TRUNCATED` | 自动重建：export → 从 `floor-1` 或 `head` 续读 → 恢复跟随；UI 显示「已重建」 |
+| `journal-truncated` | 首次读取或跟随中返回 `JOURNAL_TRUNCATED` | 自动重建：export → 从 `floor-1` 或 `head` 续读 → 恢复跟随；UI 显示「已重建」。跟随中截断走同一有界重建（与断档共用连续重建上限，有进展的跟随重置预算），超限转 `bd-unavailable` 而非永久「正在重建」 |
 | `restarting` | 跟随进程异常退出（bd 崩溃、文件锁、退出码非零） | 250ms / 500ms / 1s / 2s / 4s 退避重连；成功后清零；5 次失败转 `bd-unavailable` |
 | `bd-unavailable` | export 失败、版本不符、工作区丢失 | 保留最后一次成功的数据并标注「已过期」；不显示空列表；提供重试 |
 

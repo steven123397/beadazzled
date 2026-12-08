@@ -91,7 +91,7 @@ test('every existing blocking gate remains present exactly once', () => {
     'npm run check:bundle',
     'npm run check:boundaries',
     'npm run test:quality',
-    'npm run test:unit',
+    'npm run test:unit:coverage',
     'npm run e2e',
     'npm run check:deps',
   ]) {
@@ -116,6 +116,7 @@ test('every existing blocking gate remains present exactly once', () => {
     'check:boundaries',
     'test:quality',
     'test:unit',
+    'test:unit:coverage',
     'test:rust:coverage',
     'check:deps',
     'build',

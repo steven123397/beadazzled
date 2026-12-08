@@ -37,6 +37,7 @@ test.each([
   { event: 'snapshot', wire: 'sync:snapshot', payload: { issues: [], since: 4 } },
   { event: 'records', wire: 'sync:records', payload: [{ seq: 5 }] },
   { event: 'state', wire: 'sync:state', payload: { kind: 'journal-disabled' } },
+  { event: 'cursor', wire: 'sync:cursor', payload: { since: 4 } },
 ] as const)(
   'listens to the Rust $wire event and unwraps its payload',
   async ({ event, wire, payload }) => {

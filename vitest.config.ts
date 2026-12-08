@@ -38,6 +38,11 @@ export default defineConfig({
       reporter: ['text', 'html'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/main.tsx', 'src/vite-env.d.ts', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
+      // Lines-only ratchet (ADR-0018): floor is the 2026-12-08 re-measurement
+      // (92.88%) rounded down; raise it manually only, never via autoUpdate.
+      thresholds: {
+        lines: 92,
+      },
     },
     // Creating a jsdom environment per file is the dominant test cost, so
     // pure-logic suites run in the node project with no setup files (which

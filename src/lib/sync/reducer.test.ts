@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import type { Comment, Issue, JournalRecord } from '@/bindings/bd';
 import { makeIssue as issue, TEST_TS as TS } from '@/test/fixtures';
 
-import { applyRecords, createTicketState, type TicketState } from './reducer';
+import { applyRecords, createTicketState, resetCursor, type TicketState } from './reducer';
 
 function record(
   seq: number,
@@ -166,6 +166,21 @@ test('a sequence gap stops applying and is reported', () => {
   expect(result.applied).toBe(1);
   expect(result.state.lastSeq).toBe(1);
   expect(result.state.issues.a.title).toBe('first');
+});
+
+test('resetCursor reseeds lastSeq and clears issueSeq without touching issues', () => {
+  const state: TicketState = {
+    ...stateWith([issue('a')], 10),
+    issueSeq: { a: 10 },
+  };
+
+  const reset = resetCursor(state, 4);
+
+  expect(reset.lastSeq).toBe(4);
+  expect(reset.issueSeq).toEqual({});
+  expect(reset.issues).toBe(state.issues);
+  expect(state.lastSeq).toBe(10);
+  expect(state.issueSeq).toEqual({ a: 10 });
 });
 
 test('the reducer tracks the last seq per issue for echo waiting', () => {

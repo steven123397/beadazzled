@@ -36,6 +36,15 @@ export function applySnapshot(issues: readonly Issue[], since = 0): TicketState 
 }
 
 /**
+ * Reseeds only the journal cursor after a truncation retry: `lastSeq` moves
+ * to `since` and the per-issue echo cursor is cleared, while the issue map
+ * (the export snapshot already applied) is kept untouched.
+ */
+export function resetCursor(state: TicketState, since: number): TicketState {
+  return { issues: state.issues, lastSeq: since, issueSeq: emptyRecord<number>() };
+}
+
+/**
  * Applies journal records in order, stopping at the first skipped seq.
  *
  * The issue map and the per-issue cursor are copied once per batch, not once

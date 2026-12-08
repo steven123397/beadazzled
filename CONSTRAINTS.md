@@ -31,6 +31,7 @@
 | 架构边界 | 0 违规 | `npm run check:boundaries` | 交还前 | block | 防止绕开 bd 桥直读 Dolt | 可运行 |
 | 版本一致 | 3 处一致 | `npm run check:versions` | 编辑循环 | block | 安装包、Cargo 包与更新器必须看到同一个版本 | 可运行 |
 | bridge 行覆盖 | ≥ 80% | `npm run test:rust:coverage` | 交还前 | block | 只有会真坏的那层值得设门槛 | 可运行（bridge 落地后生效） |
+| 前端行覆盖 | ≥ 92%（lines） | `npm run test:unit:coverage` | CI + 交还前 | block | lines-only ratchet：实测 92.88% 向下取整为 floor，只收紧人工上调；branches/functions/statements 只记录，见 [ADR-0018](docs/adr/0018-frontend-coverage-ratchet.md) 与 [测量记录](docs/measurements/2026-12-08-vitest-coverage.md) | 可运行 |
 | 关键 E2E | 3 条全绿 | `npm run e2e:real`（本机）；`npm run e2e`（CI，浏览器套件） | CI + 发布 | block | 装→列表→详情→改状态 | 可运行（浏览器套件已接 CI；真实三条为本机发布证据） |
 | 依赖高危漏洞 | 0；unknown 未豁免即为失败 | `npm run check:deps` | CI | block | 会随安装包分发出去；无 severity 的记录无法自动判级 | 可运行 |
 | 安装包体积 | ≤ 15 MB | `npm run build:app && npm run check:size` | CI | block | Tauri 空壳 5–10MB；超过即说明选型错了 | 可运行（需先 `build:app`） |
@@ -68,12 +69,11 @@ node，需要 jsdom 的加进 `vitest.config.ts` 的 `jsdomTsSuites`；`.test.ts
 
 CI 由 `.github/workflows/ci.yml` 执行（PR 与 main push），分两路并行：
 `frontend` 运行 `check:fast`、`format:check`、`build`、`check:bundle`、
-`check:boundaries`、`test:quality`、`test:unit`、浏览器 `e2e`（含 axe）与
+`check:boundaries`、`test:quality`、`test:unit:coverage`、浏览器 `e2e`（含 axe）与
 `check:deps`；`rust` 依次运行 `check:bindings`、`check:rust:style` 与
 `test:rust:coverage`。同名 `Quality gates (Windows)` 汇总 job 以 `needs` +
 `always()` 检查两路结果，branch protection 与发布 preflight 的门禁名称不变。
-本地 `check:task` 的内容和顺序不变，其中 `test:unit` 不采集无阈值 Vitest
-覆盖率；前端覆盖率门槛见 Exceptions。外部工具固定版本并经 SHA256 校验：
+本地 `check:task` 在 `test:quality` 后运行 `test:unit:coverage`（采集 Vitest 覆盖率，lines ≥92% 时 block，见预算表与 ADR-0018）；无覆盖率的 `test:unit` 仍保留给编辑循环。外部工具固定版本并经 SHA256 校验：
 gitleaks 8.30.1、osv-scanner 2.7.0，通过 `GITLEAKS_PATH` / `OSV_SCANNER_PATH`
 注入；CI 不解析 PATH 或 `%LOCALAPPDATA%`。显式注入的路径若不存在则直接失败，
 不回退 PATH / WinGet。`cargo-llvm-cov` 0.9.1 只缓存固定版本的二进制，恢复后
@@ -110,7 +110,7 @@ bridge 测试**禁止真的 spawn `bd`**：单次调用 1.0–1.4s，几十个�
 | 项 | 原因 | owner | 到期 | 处置 |
 |---|---|---|---|---|
 | E2E / 体积 / 性能 / a11y 检查未接线 | 浏览器 E2E（含 axe）已于 2026-11-04 接入 CI；体积检查可运行但需先 `build:app`；性能为本机发布测量（GUI 计时噪声大）；真实安装 E2E 为本机证据 | steven123397 | 2026-12-31 | 已接线项不得回退；真实安装 E2E 保持本机发布证据 |
-| 前端（Vitest）覆盖率无门槛 | 尚无历史基线；bridge 已单独设 80% 门槛 | steven123397 | 2026-12-31 | 前端基线明确后 ratchet 转 block |
+| ~~前端（Vitest）覆盖率无门槛~~ | 2026-12-08 已关闭：重测基线 lines 92.88%，lines-only ≥92% 经 `test:unit:coverage`（`check:task` 与 CI）在交还前与 CI block；branches/functions/statements 只记录不设门禁，见 ADR-0018 | steven123397 | 已关闭 2026-12-08 | 例外关闭；floor 只可人工上调，不得为通过而下调 |
 | 性能预算暂为 warn | 已有可测产物；GUI 性能在 CI 上噪声大，暂不阻断 | steven123397 | 2026-12-31 | 连续三次超标时提 issue 或重设预算，不许默默调阈值 |
 | ~~热启动 P95 四轮超标~~ | 2026-11-04 已解决：测量节奏修复后三轮 P95 725–807ms、P50 620–638ms，周期性尖峰消失 | steven123397 | 已关闭 2026-11-04 | 例外关闭；预算未改 |
 
