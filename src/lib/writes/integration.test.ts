@@ -8,7 +8,7 @@ import { describeError } from '@/lib/errors';
 import { submitWrite, type WriteFlow } from './flow';
 import { createTicketStore } from '../sync/store';
 import { createEchoWaiter } from '../sync/echo';
-import { createWriteQueue, type WriteOutcome } from './queue';
+import { createWriteQueue, type BdWriteReply } from './queue';
 
 function record(seq: number, issueId: string): JournalRecord {
   return {
@@ -36,7 +36,7 @@ type Harness = {
   setJournalDisabled: (disabled: boolean) => void;
 };
 
-function harness(outcome: (command: unknown) => WriteOutcome): Harness {
+function harness(outcome: (command: unknown) => BdWriteReply): Harness {
   const calls: WriteCommand[] = [];
   const refreshes: number[] = [];
   const echoWaits: Harness['echoWaits'] = [];
