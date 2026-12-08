@@ -1,27 +1,43 @@
-import { cva, type VariantProps } from 'class-variance-authority';
-import type { HTMLAttributes } from 'react';
+import type { ComponentProps } from 'react';
 
-import { cn } from '@/lib/utils';
+import { Badge as ArcBadge } from '@/components/arc/badge/badge';
 
-const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-2xs font-medium leading-none',
-  {
-    variants: {
-      variant: {
-        neutral: 'border-border bg-muted text-foreground/80',
-        outline: 'border-border bg-transparent text-foreground',
-        accent: 'border-transparent bg-primary/12 text-primary-text',
-        success: 'border-transparent bg-success/12 text-success',
-        warning: 'border-transparent bg-warning/14 text-warning',
-        danger: 'border-transparent bg-destructive/12 text-destructive',
-      },
-    },
-    defaultVariants: { variant: 'neutral' },
-  }
-);
+export type BadgeVariant = 'neutral' | 'outline' | 'accent' | 'success' | 'warning' | 'danger';
 
-export type BadgeProps = HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>;
+/** Categorical colours from Arc's shared tone palette. */
+export type BadgeColor = 'teal' | 'sky' | 'orchid' | 'violet' | 'rose' | 'amber';
 
-export function Badge({ className, variant, ...props }: BadgeProps) {
-  return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
+const VARIANT_TONE: Record<
+  BadgeVariant,
+  { tone: 'neutral' | 'success' | 'info' | 'warning' | 'danger'; outline?: boolean }
+> = {
+  neutral: { tone: 'neutral' },
+  outline: { tone: 'neutral', outline: true },
+  accent: { tone: 'info' },
+  success: { tone: 'success' },
+  warning: { tone: 'warning' },
+  danger: { tone: 'danger' },
+};
+
+export type BadgeProps = ComponentProps<'span'> & {
+  variant?: BadgeVariant;
+  /** Categorical colour (labels); overrides the status tone when set. */
+  color?: BadgeColor;
+  /** Fully rounded ends instead of the default small corners. */
+  pill?: boolean;
+};
+
+export function Badge({ className, variant = 'neutral', color, pill, ...props }: BadgeProps) {
+  const mapping = VARIANT_TONE[variant];
+  return (
+    <ArcBadge
+      tone={mapping.tone}
+      outline={mapping.outline}
+      color={color}
+      pill={pill}
+      size="sm"
+      className={className}
+      {...props}
+    />
+  );
 }

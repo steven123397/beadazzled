@@ -1,7 +1,10 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 
+import { Button as ArcButton } from '@/components/arc/button/button';
 import { cn } from '@/lib/utils';
+
+import styles from './button.module.css';
 
 /**
  * The single button surface. Colours and heights come from tokens, so a screen
@@ -35,8 +38,42 @@ export const buttonVariants = cva(
 
 export type ButtonProps = ComponentProps<'button'> & VariantProps<typeof buttonVariants>;
 
+/**
+ * The single button surface, rendered by Arc's Button (press/spring motion
+ * included) with the app's brand fills layered on top. Variant and size names
+ * are the app's own; xs and icon sizes have no Arc equivalent and are pinned
+ * to the control tokens locally. `buttonVariants` above stays the exported
+ * class contract for callers that compose their own button-like elements.
+ */
+const VARIANT_MAP = {
+  primary: 'primary',
+  secondary: 'secondary',
+  ghost: 'ghost',
+  subtle: 'secondary',
+  danger: 'danger',
+  link: 'ghost',
+} as const;
+
 export function Button({ className, variant, size, type = 'button', ...props }: ButtonProps) {
+  const resolvedVariant = variant ?? 'secondary';
+  const toneClass =
+    resolvedVariant === 'primary'
+      ? styles.brandPrimary
+      : resolvedVariant === 'danger'
+        ? styles.dangerFill
+        : resolvedVariant === 'subtle'
+          ? styles.subtleFill
+          : resolvedVariant === 'link'
+            ? styles.linkStyle
+            : undefined;
+  const sizeClass = size === 'xs' ? styles.sizeXs : size === 'icon' ? styles.iconSquare : undefined;
   return (
-    <button type={type} className={cn(buttonVariants({ variant, size }), className)} {...props} />
+    <ArcButton
+      type={type}
+      variant={VARIANT_MAP[resolvedVariant]}
+      size={size === 'md' ? 'md' : 'sm'}
+      className={cn(toneClass, sizeClass, className)}
+      {...props}
+    />
   );
 }

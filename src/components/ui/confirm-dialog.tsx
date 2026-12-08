@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { Button } from '@/components/ui/button';
-import { DialogSurface } from '@/components/ui/modal';
 
 export type ConfirmDialogProps = {
   title: string;
@@ -14,7 +14,9 @@ export type ConfirmDialogProps = {
 
 /**
  * One confirmation surface for every destructive action, so "remove" never
- * looks different from screen to screen.
+ * looks different from screen to screen. Rendered (mounted) only while a
+ * confirmation is pending; Escape, an outside press and the close button all
+ * route through onCancel.
  */
 export function ConfirmDialog({
   title,
@@ -25,35 +27,27 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   return (
-    <div
-      data-confirm-backdrop
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4"
-      onClick={onCancel}
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) {
+          onCancel();
+        }
+      }}
     >
-      <DialogSurface
-        aria-labelledby="confirm-title"
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.preventDefault();
-            onCancel();
-          }
-        }}
-        className="w-full max-w-sm space-y-3 rounded-lg border border-border bg-raised p-4 text-foreground shadow-lg"
-      >
-        <h2 id="confirm-title" className="text-sm font-semibold">
-          {title}
-        </h2>
-        <div className="text-xs text-muted-foreground">{children}</div>
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onCancel}>
-            {cancelLabel}
-          </Button>
-          <Button variant="danger" onClick={onConfirm}>
-            {confirmLabel}
-          </Button>
+      <DialogContent title={title}>
+        <div className="space-y-3">
+          <div className="text-xs text-muted-foreground">{children}</div>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onCancel}>
+              {cancelLabel}
+            </Button>
+            <Button variant="danger" onClick={onConfirm}>
+              {confirmLabel}
+            </Button>
+          </div>
         </div>
-      </DialogSurface>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

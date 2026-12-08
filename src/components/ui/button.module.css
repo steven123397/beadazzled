@@ -1,0 +1,54 @@
+/* Brand overrides for the Arc Button, applied after Arc's own module so they
+   win at equal specificity without touching the vendored files. */
+.brandPrimary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dangerFill {
+  border-color: var(--destructive);
+  background: var(--destructive);
+  color: var(--primary-foreground);
+}
+
+.subtleFill {
+  border-color: transparent;
+  background: var(--muted);
+}
+
+.linkStyle {
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .linkStyle:hover:not(:disabled) {
+    background: transparent;
+    text-decoration: underline;
+  }
+}
+
+.sizeXs {
+  min-height: var(--control-xs);
+  padding-inline: 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.iconSquare {
+  width: var(--control-sm);
+  padding-inline: 0;
+}
+
+.iconSizeXs {
+  width: var(--control-xs);
+  height: var(--control-xs);
+  min-height: var(--control-xs);
+}
+
+.iconSizeMd {
+  width: var(--control-md);
+  height: var(--control-md);
+}
