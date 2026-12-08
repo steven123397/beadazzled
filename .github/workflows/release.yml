@@ -40,7 +40,7 @@ jobs:
             throw "Release must be dispatched from the main branch, not $env:RELEASE_REF"
           }
 
-          $runsJson = gh run list --workflow ci.yml --commit "$env:RELEASE_SHA" --event push --branch main --limit 20 --json databaseId,status,conclusion,headSha,workflowName,event,createdAt
+          $runsJson = gh run list --repo "$env:GITHUB_REPOSITORY" --workflow ci.yml --commit "$env:RELEASE_SHA" --event push --branch main --limit 20 --json databaseId,status,conclusion,headSha,workflowName,event,createdAt
           $runs = @($runsJson | ConvertFrom-Json)
           if ($runs.Count -eq 0) {
             throw "No main push CI run exists for $env:RELEASE_SHA"
@@ -52,7 +52,7 @@ jobs:
           if ($latest.status -ne 'completed' -or $latest.conclusion -ne 'success') {
             throw "Quality gates (Windows) is $($latest.status)/$($latest.conclusion) for $env:RELEASE_SHA"
           }
-          $run = gh run view "$($latest.databaseId)" --json jobs | ConvertFrom-Json
+          $run = gh run view "$($latest.databaseId)" --repo "$env:GITHUB_REPOSITORY" --json jobs | ConvertFrom-Json
           $quality = @($run.jobs | Where-Object { $_.name -eq 'Quality gates (Windows)' })
           if ($quality.Count -ne 1) {
             throw "Expected exactly one Quality gates (Windows) job for $env:RELEASE_SHA"
