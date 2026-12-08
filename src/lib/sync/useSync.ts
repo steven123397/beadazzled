@@ -8,6 +8,9 @@ import { createTicketStore, type TicketStore } from './store';
 
 const LOADING: SyncState = { kind: 'loading', step: 'export' };
 
+/** Minimum gap between entering a degraded state / last retry and a focus retry. */
+const FOCUS_REFRESH_MIN_INTERVAL_MS = 60_000;
+
 export type UseSyncOptions = {
   /** The workspace path the route is showing; `null` stops the worker. */
   workspace: string | null;
@@ -16,6 +19,8 @@ export type UseSyncOptions = {
   /** Disabled in unit tests and the browser e2e seam, which inject fixtures. */
   enabled?: boolean;
   api?: SyncApi;
+  /** Clock for the focus-refresh interval; tests inject a controllable one. */
+  now?: () => number;
 };
 
 export type SyncControl = {
@@ -38,12 +43,18 @@ export function useSync({
   ready,
   enabled = true,
   api = syncApi,
+  now = Date.now,
 }: UseSyncOptions): SyncControl {
   const [store] = useState(createTicketStore);
   const [state, setState] = useState<SyncState>(LOADING);
   // Read at rejection time: a request from the previous workspace must not
   // paint its error over the current one.
   const activeWorkspace = useRef<string | null>(workspace);
+  const nowRef = useRef(now);
+  nowRef.current = now;
+  const stateRef = useRef(state);
+  const degradedSinceRef = useRef<number | null>(null);
+  const lastAttemptRef = useRef<number | null>(null);
   const ticketState = useSyncExternalStore(store.subscribe, store.getState, store.getState);
   const issues = useMemo(() => Object.values(ticketState.issues), [ticketState]);
 
@@ -129,6 +140,7 @@ export function useSync({
     if (!enabled || workspace === null || !ready) {
       return;
     }
+    lastAttemptRef.current = nowRef.current();
     void api.refresh(workspace).catch((error) => {
       if (activeWorkspace.current === workspace) {
         setState(unavailable(error));
@@ -136,7 +148,68 @@ export function useSync({
     });
   }, [api, enabled, ready, workspace]);
 
+  // Focus auto-refresh (SPEC-sync degraded semantics): while degraded, one
+  // retry of the same refresh path the manual button uses, no sooner than
+  // 60s after entering the degraded state or after the previous attempt.
+  // Leaving the degraded state resets the clock for the next episode.
+  useEffect(() => {
+    stateRef.current = state;
+    if (isFocusRefreshable(state)) {
+      if (degradedSinceRef.current === null) {
+        degradedSinceRef.current = nowRef.current();
+      }
+    } else {
+      degradedSinceRef.current = null;
+      lastAttemptRef.current = null;
+    }
+  }, [state]);
+
+  const refreshOnFocus = useCallback(() => {
+    if (!isFocusRefreshable(stateRef.current)) {
+      return;
+    }
+    const anchor = lastAttemptRef.current ?? degradedSinceRef.current;
+    if (anchor === null) {
+      return;
+    }
+    const attemptedAt = nowRef.current();
+    if (attemptedAt - anchor < FOCUS_REFRESH_MIN_INTERVAL_MS) {
+      return;
+    }
+    lastAttemptRef.current = attemptedAt;
+    refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!enabled || workspace === null || !ready) {
+      return undefined;
+    }
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        refreshOnFocus();
+      }
+    };
+    window.addEventListener('focus', refreshOnFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('focus', refreshOnFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [enabled, ready, refreshOnFocus, workspace]);
+
   return { issues, state, lastSeq: ticketState.lastSeq, refresh, store };
+}
+
+/**
+ * States that earn a focus retry: bd-unavailable, plus an unrecovered
+ * journal truncation. journal-disabled is deliberately excluded: it is not
+ * a failure a retry can clear, and writes already refresh after saving.
+ * A recovered truncation is history, not a degraded state.
+ */
+function isFocusRefreshable(state: SyncState): boolean {
+  return (
+    state.kind === 'bd-unavailable' || (state.kind === 'journal-truncated' && !state.recovered)
+  );
 }
 
 function unavailable(error: unknown): SyncState {

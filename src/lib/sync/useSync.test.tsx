@@ -43,6 +43,32 @@ function fakeApi() {
   return { api, emit, start, refresh, stop };
 }
 
+const BD_UNAVAILABLE: SyncState = {
+  kind: 'bd-unavailable',
+  error: { code: 'BD_NOT_FOUND', message: 'bd was not found' },
+};
+
+function renderWithClock(fake: ReturnType<typeof fakeApi>) {
+  let current = 1_000_000;
+  const rendered = renderHook(() =>
+    useSync({ workspace: '/repo/p1', ready: true, api: fake.api, now: () => current })
+  );
+  return {
+    result: rendered.result,
+    unmount: rendered.unmount,
+    advance: (ms: number) => {
+      current += ms;
+    },
+  };
+}
+
+function setVisibilityState(value: 'visible' | 'hidden') {
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => value,
+  });
+}
+
 test('subscribes before starting and applies snapshot, records and state', async () => {
   const fake = fakeApi();
   const { result } = renderHook(() =>
@@ -314,4 +340,166 @@ test('stop failures are swallowed during workspace teardown', async () => {
 
   await waitFor(() => expect(fake.stop).toHaveBeenCalledTimes(2));
   expect(result.current.state).toEqual({ kind: 'loading', step: 'export' });
+});
+
+test('focus retries a degraded sync only once 60s have passed', async () => {
+  const fake = fakeApi();
+  const { result, advance } = renderWithClock(fake);
+  await waitFor(() => expect(fake.start).toHaveBeenCalled());
+
+  act(() => {
+    fake.emit('state', BD_UNAVAILABLE);
+  });
+  expect(result.current.state).toEqual(BD_UNAVAILABLE);
+
+  advance(59_999);
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  expect(fake.refresh).not.toHaveBeenCalled();
+
+  advance(1);
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  expect(fake.refresh).toHaveBeenCalledTimes(1);
+  expect(fake.refresh).toHaveBeenCalledWith('/repo/p1');
+
+  // An immediate refocus must not storm a second retry...
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  expect(fake.refresh).toHaveBeenCalledTimes(1);
+
+  // ...but another full interval earns another one.
+  advance(60_000);
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  expect(fake.refresh).toHaveBeenCalledTimes(2);
+});
+
+test('focus does not retry a healthy sync', async () => {
+  const fake = fakeApi();
+  const { advance } = renderWithClock(fake);
+  await waitFor(() => expect(fake.start).toHaveBeenCalled());
+
+  act(() => {
+    fake.emit('state', { kind: 'healthy', lastSeq: 6, lastEventAt: null } satisfies SyncState);
+  });
+  advance(120_000);
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+
+  expect(fake.refresh).not.toHaveBeenCalled();
+});
+
+test('becoming visible retries a degraded sync, hiding does not', async () => {
+  const fake = fakeApi();
+  const { advance } = renderWithClock(fake);
+  await waitFor(() => expect(fake.start).toHaveBeenCalled());
+
+  act(() => {
+    fake.emit('state', BD_UNAVAILABLE);
+  });
+  advance(60_000);
+
+  setVisibilityState('hidden');
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(fake.refresh).not.toHaveBeenCalled();
+
+  setVisibilityState('visible');
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(fake.refresh).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  {
+    name: 'journal-disabled',
+    state: { kind: 'journal-disabled' } satisfies SyncState,
+    retries: false,
+  },
+  {
+    name: 'a recovered journal-truncated',
+    state: { kind: 'journal-truncated', floor: 10, recovered: true } satisfies SyncState,
+    retries: false,
+  },
+  {
+    name: 'an unrecovered journal-truncated',
+    state: { kind: 'journal-truncated', floor: 10, recovered: false } satisfies SyncState,
+    retries: true,
+  },
+])(
+  'focus after 60s in $name retries only when degraded-unrecovered',
+  async ({ state, retries }) => {
+    const fake = fakeApi();
+    const { advance } = renderWithClock(fake);
+    await waitFor(() => expect(fake.start).toHaveBeenCalled());
+
+    act(() => {
+      fake.emit('state', state);
+    });
+    advance(60_000);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    if (retries) {
+      expect(fake.refresh).toHaveBeenCalledWith('/repo/p1');
+    } else {
+      expect(fake.refresh).not.toHaveBeenCalled();
+    }
+  }
+);
+
+test('leaving the degraded state resets the focus-refresh clock', async () => {
+  const fake = fakeApi();
+  const { advance } = renderWithClock(fake);
+  await waitFor(() => expect(fake.start).toHaveBeenCalled());
+
+  act(() => {
+    fake.emit('state', BD_UNAVAILABLE);
+  });
+  advance(60_000);
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  expect(fake.refresh).toHaveBeenCalledTimes(1);
+
+  act(() => {
+    fake.emit('state', { kind: 'healthy', lastSeq: 6, lastEventAt: null } satisfies SyncState);
+  });
+  act(() => {
+    fake.emit('state', BD_UNAVAILABLE);
+  });
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  expect(fake.refresh).toHaveBeenCalledTimes(1);
+
+  advance(60_000);
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  expect(fake.refresh).toHaveBeenCalledTimes(2);
+});
+
+test('focus listeners are removed on unmount', async () => {
+  const fake = fakeApi();
+  const { advance, unmount } = renderWithClock(fake);
+  await waitFor(() => expect(fake.start).toHaveBeenCalled());
+
+  act(() => {
+    fake.emit('state', BD_UNAVAILABLE);
+  });
+  advance(60_000);
+  unmount();
+
+  window.dispatchEvent(new Event('focus'));
+  expect(fake.refresh).not.toHaveBeenCalled();
 });
