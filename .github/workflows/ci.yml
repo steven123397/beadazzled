@@ -112,7 +112,7 @@ jobs:
         run: npm run test:quality
 
       - name: Frontend unit tests
-        run: npm run test:unit
+        run: npm run test:unit:coverage
 
       # The browser suite starts Vite's dev server with a fake bridge. It is
       # independent of e2e:real, which remains local release evidence.
