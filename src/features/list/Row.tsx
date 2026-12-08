@@ -53,15 +53,15 @@ export const Row = memo(function Row({
       onClick={() => onOpen(issue)}
       onFocus={() => onFocus(issue.id)}
       className={cn(
-        'absolute left-1 right-1 top-0 flex items-center gap-2.5 rounded-md px-3 text-sm transition-colors focus-visible:outline-none',
-        focused ? 'bg-selected text-selected-foreground' : 'hover:bg-hover'
+        'absolute left-1 right-1 top-0 flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 text-sm transition-colors focus-visible:outline-none',
+        focused ? 'bg-[var(--accent-subtle)]' : 'hover:bg-hover'
       )}
       style={{ height: 'var(--row-height)', transform: `translateY(${start}px)` }}
     >
       {focused ? (
         <span
           aria-hidden="true"
-          className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary"
+          className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-[var(--accent)]"
         />
       ) : null}
       <span className="flex w-6 shrink-0 items-center justify-center" title={statusLabel}>

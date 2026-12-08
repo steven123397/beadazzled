@@ -73,6 +73,7 @@ test('the focused row is selected and reachable by tab', () => {
   expect(row).toHaveAttribute('aria-current', 'true');
   expect(row).toHaveAttribute('data-focused', 'true');
   expect(row).toHaveAttribute('tabindex', '0');
+  expect(row).toHaveClass('bg-[var(--accent-subtle)]');
 });
 
 test('clicking or focusing a row reports the issue', () => {

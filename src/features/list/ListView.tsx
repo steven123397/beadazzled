@@ -4,8 +4,9 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { SearchX } from 'lucide-react';
 
 import type { Issue, SyncState } from '@/bindings/bd';
+import { EmptyState as ArcEmptyState } from '@/components/arc/empty-state/empty-state';
+import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { Button } from '@/components/ui/button';
-import { StateBadge } from '@/components/ui/state-badge';
 import { FilterBar } from '@/components/filter-bar';
 import {
   EmptyState,
@@ -401,18 +402,17 @@ function LoadingRows({ label }: { label: string }) {
       aria-label={label}
       className="min-h-0 flex-1 overflow-hidden"
     >
+      {/* Each row is aria-hidden: Arc Skeleton carries its own status role,
+          and the wrapper above is the single live region that owns the label. */}
       {Array.from({ length: 10 }, (_, index) => (
         <div
           key={index}
           data-testid="list-skeleton-row"
           aria-hidden="true"
-          className="mx-1 flex items-center gap-3 rounded-md bg-muted/30 px-3"
+          className="mx-1 flex items-center rounded-[var(--radius-control)] bg-muted/30 px-3"
           style={{ height: 'var(--row-height)' }}
         >
-          <span className="h-3 w-24 rounded bg-muted" />
-          <span className="h-3 w-16 rounded bg-muted" />
-          <span className="h-3 flex-1 rounded bg-muted" />
-          <span className="h-3 w-8 rounded bg-muted" />
+          <Skeleton lines={1} label={label} className="w-full" />
         </div>
       ))}
     </div>
@@ -422,13 +422,17 @@ function LoadingRows({ label }: { label: string }) {
 function NoMatchState({ onClear }: { onClear: () => void }) {
   const { t } = useI18n();
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2.5 p-6 text-center">
-      <StateBadge icon={<SearchX aria-hidden="true" className="size-4" />} />
-      <p className="text-sm font-medium">{t('list.state.noMatch.title')}</p>
-      <p className="max-w-sm text-xs text-muted-foreground">{t('list.state.noMatch.body')}</p>
-      <Button size="md" variant="secondary" onClick={onClear} className="mt-1">
-        {t('list.state.noMatch.clear')}
-      </Button>
+    <div className="grid flex-1 place-items-center p-6">
+      <ArcEmptyState
+        icon={<SearchX aria-hidden="true" className="size-6" />}
+        title={t('list.state.noMatch.title')}
+        description={t('list.state.noMatch.body')}
+        action={
+          <Button size="md" variant="secondary" onClick={onClear}>
+            {t('list.state.noMatch.clear')}
+          </Button>
+        }
+      />
     </div>
   );
 }
