@@ -1,4 +1,5 @@
 import { Command } from 'cmdk';
+import { Search } from 'lucide-react';
 import { useState } from 'react';
 
 import { DialogSurface } from '@/components/ui/modal';
@@ -6,6 +7,7 @@ import { useI18n } from '@/lib/i18n/I18nProvider';
 import type { MessageKey } from '@/lib/i18n';
 
 import { GROUP_ORDER, rankCommands, type CommandItem } from './commands';
+import styles from './CommandPalette.module.css';
 
 const RESULT_LIMIT = 50;
 
@@ -23,7 +25,7 @@ export function CommandPalette({
   return (
     <DialogSurface
       aria-label={t('palette.title')}
-      className="fixed inset-0 z-30 flex items-start justify-center bg-black/60 p-6 outline-none"
+      className={styles.overlay}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
@@ -36,23 +38,19 @@ export function CommandPalette({
         }
       }}
     >
-      <Command
-        shouldFilter={false}
-        loop
-        label={t('palette.placeholder')}
-        className="w-full max-w-md overflow-hidden rounded-lg border border-border bg-raised text-foreground"
-      >
-        <Command.Input
-          autoFocus
-          value={query}
-          onValueChange={setQuery}
-          placeholder={t('palette.placeholder')}
-          className="w-full border-b border-border bg-transparent px-3 py-2 text-sm"
-        />
-        <Command.List className="max-h-80 overflow-auto p-1">
-          <Command.Empty className="px-3 py-2 text-sm text-muted-foreground">
-            {t('palette.empty')}
-          </Command.Empty>
+      <Command shouldFilter={false} loop label={t('palette.placeholder')} className={styles.panel}>
+        <div className={styles.searchRow}>
+          <Search size={16} aria-hidden="true" className={styles.searchIcon} />
+          <Command.Input
+            autoFocus
+            value={query}
+            onValueChange={setQuery}
+            placeholder={t('palette.placeholder')}
+            className={styles.input}
+          />
+        </div>
+        <Command.List className={`${styles.list} thin-scrollbar`}>
+          <Command.Empty className={styles.empty}>{t('palette.empty')}</Command.Empty>
           {GROUP_ORDER.map((group) => {
             const items = results.filter((command) => command.group === group);
             if (items.length === 0) {
@@ -62,7 +60,7 @@ export function CommandPalette({
               <Command.Group
                 key={group}
                 heading={t(`palette.group.${group}` as MessageKey)}
-                className="px-1 py-1 text-xs text-muted-foreground"
+                className={styles.group}
               >
                 {items.map((command) => (
                   <Command.Item
@@ -72,13 +70,11 @@ export function CommandPalette({
                       command.run();
                       onClose();
                     }}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-foreground data-[selected=true]:bg-muted"
+                    className={styles.item}
                   >
-                    <span className="min-w-0 flex-1 truncate">{command.title}</span>
+                    <span className={styles.itemTitle}>{command.title}</span>
                     {command.subtitle === undefined ? null : (
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {command.subtitle}
-                      </span>
+                      <span className={styles.subtitleChip}>{command.subtitle}</span>
                     )}
                   </Command.Item>
                 ))}
@@ -86,6 +82,18 @@ export function CommandPalette({
             );
           })}
         </Command.List>
+        <div className={styles.footer}>
+          <span className={styles.hint}>
+            <kbd className={styles.kbd}>↑↓</kbd>
+          </span>
+          <span className={styles.hint}>
+            <kbd className={styles.kbd}>↵</kbd>
+          </span>
+          <span className={styles.hint}>
+            <kbd className={styles.kbd}>Esc</kbd>
+            {t('keyboard.close')}
+          </span>
+        </div>
       </Command>
     </DialogSurface>
   );
