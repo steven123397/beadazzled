@@ -14,7 +14,8 @@ import { gzipSync } from 'node:zlib';
 
 import { parseRootArg, runCheck } from './lib/paths.mjs';
 
-const BUDGET_BYTES = 150 * 1024;
+// 200 KB since the Arc migration (measured 198.3 KB gzip, ADR-0019).
+const BUDGET_BYTES = 200 * 1024;
 
 /** Everything index.html makes the browser fetch before the app can render. */
 function firstScreenUrls(html) {

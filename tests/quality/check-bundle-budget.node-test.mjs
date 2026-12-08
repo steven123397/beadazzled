@@ -42,7 +42,8 @@ test('a first screen under the budget passes and reports its size', () => {
 
 test('an oversized first screen fails and names the file', () => {
   const root = makeRoot();
-  writeFile(root, 'dist/assets/index.js', incompressible(160 * 1024));
+  // 210 KB of incompressible bytes: over the 200 KB first-screen budget (ADR-0019).
+  writeFile(root, 'dist/assets/index.js', incompressible(210 * 1024));
   writeFile(root, 'dist/index.html', page(['/assets/index.js']));
 
   const result = run(root);

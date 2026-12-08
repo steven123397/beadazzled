@@ -37,7 +37,17 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/vite-env.d.ts', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
+      // src/components/arc/** is vendored registry code (ADR-0019): installed
+      // from the Arc registry and only locally patched for lint/format, so it
+      // is out of the coverage scope. Our adapters in src/components/ui stay
+      // counted.
+      exclude: [
+        'src/main.tsx',
+        'src/vite-env.d.ts',
+        'src/test/**',
+        'src/**/*.test.{ts,tsx}',
+        'src/components/arc/**',
+      ],
       // Lines-only ratchet (ADR-0018): floor is the 2026-12-08 re-measurement
       // (92.88%) rounded down; raise it manually only, never via autoUpdate.
       thresholds: {
