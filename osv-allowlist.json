@@ -25,6 +25,11 @@
       "id": "RUSTSEC-2026-0372",
       "reason": "zvariant_derive is flagged as unmaintained; the RUSTSEC record has no severity or CVSS vector. It enters through zbus, which tauri-plugin-opener declares only for Linux/BSD targets, so the Windows build never compiles it.",
       "expires": "2027-01-31"
+    },
+    {
+      "id": "RUSTSEC-2026-0543",
+      "reason": "chrono is flagged as unmaintained (INFO advisory, no severity or CVSS vector, no patched version exists; the advisory recommends jiff/time). beadazzled does not depend on chrono directly; it enters transitively via serde_with in the tauri dependency graph, so no application code calls it.",
+      "expires": "2027-01-31"
     }
   ]
 }
