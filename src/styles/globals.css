@@ -1,3 +1,4 @@
+@import '../components/arc/foundation.css';
 @import 'tailwindcss';
 @import './tokens.css';
 

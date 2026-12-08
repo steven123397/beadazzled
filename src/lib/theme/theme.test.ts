@@ -31,12 +31,15 @@ test('explicit choices win over the system preference', () => {
   expect(resolveTheme('dark', false)).toBe('dark');
 });
 
-test('applying a theme toggles the class and color-scheme', () => {
+test('applying a theme sets data-theme and color-scheme', () => {
+  document.documentElement.classList.add('dark');
   applyTheme(document.documentElement, 'dark');
-  expect(document.documentElement.classList.contains('dark')).toBe(true);
+  expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  expect(document.documentElement.classList.contains('dark')).toBe(false);
   expect(document.documentElement.style.colorScheme).toBe('dark');
 
   applyTheme(document.documentElement, 'light');
+  expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   expect(document.documentElement.classList.contains('dark')).toBe(false);
   expect(document.documentElement.style.colorScheme).toBe('light');
 });

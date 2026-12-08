@@ -7,7 +7,7 @@ const originalMatchMedia = window.matchMedia;
 
 afterEach(() => {
   window.matchMedia = originalMatchMedia;
-  document.documentElement.classList.remove('dark');
+  document.documentElement.removeAttribute('data-theme');
   localStorage.clear();
 });
 
@@ -70,7 +70,7 @@ test('system preference follows the media query', () => {
 
   expect(screen.getByTestId('preference')).toHaveTextContent('system');
   expect(screen.getByTestId('resolved')).toHaveTextContent('dark');
-  expect(document.documentElement.classList.contains('dark')).toBe(true);
+  expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 });
 
 test('an explicit choice applies immediately and persists', () => {
@@ -85,7 +85,7 @@ test('an explicit choice applies immediately and persists', () => {
   fireEvent.click(screen.getByRole('button', { name: 'light' }));
 
   expect(screen.getByTestId('resolved')).toHaveTextContent('light');
-  expect(document.documentElement.classList.contains('dark')).toBe(false);
+  expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   expect(localStorage.getItem('beadazzled.theme')).toBe('light');
 });
 
@@ -102,7 +102,7 @@ test('system preference follows a media-query change', () => {
   act(() => emit(true));
 
   expect(screen.getByTestId('resolved')).toHaveTextContent('dark');
-  expect(document.documentElement.classList.contains('dark')).toBe(true);
+  expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 });
 
 test('restores the persisted preference when no initial value is passed', () => {
@@ -116,5 +116,5 @@ test('restores the persisted preference when no initial value is passed', () => 
 
   expect(screen.getByTestId('preference')).toHaveTextContent('dark');
   expect(screen.getByTestId('resolved')).toHaveTextContent('dark');
-  expect(document.documentElement.classList.contains('dark')).toBe(true);
+  expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 });

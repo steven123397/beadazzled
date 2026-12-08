@@ -38,5 +38,5 @@ test('changing the theme applies immediately', () => {
   choose('Theme: System', 'Dark');
 
   expect(screen.getByLabelText('Theme: Dark')).toBeInTheDocument();
-  expect(document.documentElement.classList.contains('dark')).toBe(true);
+  expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 });
