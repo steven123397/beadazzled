@@ -72,11 +72,11 @@
 # - github.token    → use GITHUB_TOKEN env var instead
 
 sync:
-    # remote: "git+https://github.com/steven123397/beadazzled.git"
+    remote: "git+https://github.com/steven123397/beadazzled.git"
+# remote: "git+https://github.com/steven123397/beadazzled.git"
 agents:
     file: CLAUDE.md
 events-journal: true
 agent:
     profile: team-maintainer
-
 no-git-ops: false
