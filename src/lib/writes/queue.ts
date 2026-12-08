@@ -4,7 +4,7 @@ import { internalError } from '@/lib/errors';
 import type { EchoOutcome } from '../sync/echo';
 
 /** What the IPC layer reports for one `bd` write. */
-export type WriteOutcome =
+export type BdWriteReply =
   { ok: true; createdId: string | null } | { ok: false; error: BridgeError };
 
 export type WriteResult =
@@ -12,7 +12,7 @@ export type WriteResult =
   | { status: 'conflict'; error: BridgeError }
   | { status: 'failed'; error: BridgeError };
 
-export type WriteExecutor = (workspace: string, command: WriteCommand) => Promise<WriteOutcome>;
+export type WriteExecutor = (workspace: string, command: WriteCommand) => Promise<BdWriteReply>;
 
 export interface WriteQueue {
   /**
@@ -77,7 +77,7 @@ export function createWriteQueue(execute: WriteExecutor): WriteQueue {
   }
 
   async function run(task: Task): Promise<WriteResult> {
-    let outcome: WriteOutcome;
+    let outcome: BdWriteReply;
     // Read at dispatch, immediately before the command is built and sent: an
     // earlier echo must not be mistaken for this write's own.
     const afterSeq = task.afterSeq?.();

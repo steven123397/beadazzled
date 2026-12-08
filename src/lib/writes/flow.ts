@@ -2,7 +2,7 @@ import type { WriteCommand } from '@/bindings/bd';
 
 import { createEchoWaiter, ECHO_TIMEOUT_MS, type EchoOutcome } from '../sync/echo';
 import type { TicketStore } from '../sync/store';
-import { createWriteQueue, type WriteOutcome, type WriteQueue, type WriteResult } from './queue';
+import { createWriteQueue, type BdWriteReply, type WriteQueue, type WriteResult } from './queue';
 
 /** Everything the write flow needs from sync and the store. */
 export type WriteFlow = {
@@ -79,7 +79,7 @@ export type WriteFlowOptions = {
   store: TicketStore;
   /** The workspace the UI is editing; each submission carries it to the backend. */
   workspace: () => string;
-  execute: (workspace: string, command: WriteCommand) => Promise<WriteOutcome>;
+  execute: (workspace: string, command: WriteCommand) => Promise<BdWriteReply>;
   /** Re-runs the baseline after a conflict, echo timeout or disabled journal. */
   refresh: () => void;
   /** `sync` state: a disabled journal makes the echo wait short-circuit. */

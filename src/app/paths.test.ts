@@ -16,6 +16,18 @@ describe('paths', () => {
     expect(issuePath('p1', issueId)).toBe(`/w/p1/issue/${encoded}`);
   });
 
+  it.each(['a/b', 'a b', '中文', 'a#b', 'a?b', '..', '%2F'])(
+    'projectId %j is encoded as one route segment in all constructors',
+    (projectId) => {
+      for (const path of [listPath(projectId), boardPath(projectId), issuePath(projectId, 'i1')]) {
+        const segment = path.split('/')[2];
+        expect(segment).not.toContain('/');
+        expect(decodeURIComponent(segment)).toBe(projectId);
+      }
+      expect(listPath(projectId)).toBe(`/w/${encodeURIComponent(projectId)}/list`);
+    }
+  );
+
   it('identifies issue routes correctly', () => {
     expect(isIssuePath('/w/proj-123/issue/bza-1')).toBe(true);
     expect(isIssuePath('/w/proj-123/issue/bza%2F1')).toBe(true);

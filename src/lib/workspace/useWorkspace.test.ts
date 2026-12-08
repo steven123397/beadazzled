@@ -284,3 +284,20 @@ test('a rejected bd path is reported without replacing the effective status', as
   // The registry kept the previous entry, so the app still talks to that bd.
   expect(result.current.bd?.kind).toBe('ready');
 });
+
+test('a rejected setBdPath returns null and keeps the previous status', async () => {
+  const { api } = fakeApi();
+  api.setBdPath = async () => {
+    throw { code: 'INTERNAL', message: 'path rejected' };
+  };
+  const { result } = renderHook(() => useWorkspace(api));
+  await waitFor(() => expect(result.current.bd?.kind).toBe('ready'));
+  const before = result.current.bd;
+
+  await act(async () => {
+    expect(await result.current.setBdPath('C:/nope/bd.exe')).toBeNull();
+  });
+
+  expect(result.current.error).toBe('path rejected');
+  expect(result.current.bd).toEqual(before);
+});

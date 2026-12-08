@@ -2,17 +2,17 @@ import { expect, test } from 'vitest';
 
 import type { BridgeError, WriteCommand } from '@/bindings/bd';
 
-import { createWriteQueue, type WriteOutcome } from './queue';
+import { createWriteQueue, type BdWriteReply } from './queue';
 
 function reopen(id: string): WriteCommand {
   return { Reopen: { id } };
 }
 
-function failure(code: BridgeError['code']): WriteOutcome {
+function failure(code: BridgeError['code']): BdWriteReply {
   return { ok: false, error: { code, message: code } };
 }
 
-const success: WriteOutcome = { ok: true, createdId: null };
+const success: BdWriteReply = { ok: true, createdId: null };
 
 test('runs writes one at a time in submission order', async () => {
   let active = 0;

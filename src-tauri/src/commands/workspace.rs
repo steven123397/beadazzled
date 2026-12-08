@@ -18,6 +18,7 @@ use super::{bd_status_error, not_registered, ws_inaccessible};
 use crate::bridge::{BdBridge, BridgeError, BridgeErrorCode, WriteCommand, WriteOutcome};
 use crate::util::{lock, now_iso};
 use crate::workspace::discovery::{BdDiscovery, BdStatus};
+use crate::workspace::path_policy::ensure_local;
 use crate::workspace::registry::{
     load, AddOutcome, AppConfig, Checkpoint, Language, Theme, WorkspaceEntry,
 };
@@ -213,7 +214,10 @@ impl WorkspaceService {
         // This caller checked the directory before resolving bd; the other
         // mutation callers do it the other way round. Keep that order so a
         // missing directory still surfaces WS_INACCESSIBLE when bd is also
-        // unavailable, instead of masking it behind a bd error.
+        // unavailable, instead of masking it behind a bd error. The local-path
+        // check still runs first: a registered network path must be refused by
+        // string shape alone, before `is_dir` can touch the network.
+        ensure_local(&canonical)?;
         ensure_dir(&canonical)?;
         let (_, validated) = self.validate(&canonical)?;
 
@@ -285,6 +289,7 @@ impl WorkspaceService {
         workspace: &str,
         command: &WriteCommand,
     ) -> Result<WriteOutcome, BridgeError> {
+        ensure_local(workspace)?;
         let bd_path = self.ready_bd_path()?;
         let registered = lock(&self.state)
             .config
@@ -314,12 +319,14 @@ impl WorkspaceService {
         saved
     }
 
-    /// Shared bd-first preflight for `add_workspace` / `relocate_workspace`:
-    /// resolve bd, check the directory, then validate it. `switch_workspace`
-    /// used the opposite order, so it runs `ensure_dir` before calling this;
-    /// that keeps every caller's surfaced error code unchanged. The bd path is
-    /// returned for callers that build a bridge from it.
+    /// Shared preflight for `add_workspace` / `relocate_workspace`: refuse
+    /// non-local paths by string check alone (never touching the filesystem),
+    /// then resolve bd, check the directory, and validate it. `switch_workspace`
+    /// used the opposite order, so it runs `ensure_local` + `ensure_dir` before
+    /// calling this; that keeps every caller's surfaced error code unchanged.
+    /// The bd path is returned for callers that build a bridge from it.
     fn validate(&self, path: &str) -> Result<(String, ValidatedWorkspace), BridgeError> {
+        ensure_local(path)?;
         let bd_path = self.ready_bd_path()?;
         ensure_dir(path)?;
         let validated = validate_workspace(Path::new(&bd_path), Path::new(path))?;

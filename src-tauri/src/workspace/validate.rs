@@ -6,6 +6,7 @@
 
 use std::path::Path;
 
+use super::path_policy::ensure_local;
 use super::registry::{workspace_name, WorkspaceEntry};
 use crate::bridge::{BdBridge, BridgeError, WorkspaceContext};
 
@@ -42,10 +43,13 @@ pub fn validate_workspace(
 ) -> Result<ValidatedWorkspace, BridgeError> {
     let bridge = BdBridge::new(bd_path.to_path_buf(), directory.to_path_buf());
     let context = bridge.context()?;
-    Ok(from_context(&context, directory))
+    from_context(&context, directory)
 }
 
-fn from_context(context: &WorkspaceContext, directory: &Path) -> ValidatedWorkspace {
+fn from_context(
+    context: &WorkspaceContext,
+    directory: &Path,
+) -> Result<ValidatedWorkspace, BridgeError> {
     let repo_root = context
         .extra
         .get_str("repo_root")
@@ -53,19 +57,22 @@ fn from_context(context: &WorkspaceContext, directory: &Path) -> ValidatedWorksp
         .filter(|root| !root.is_empty())
         .map(str::to_owned)
         .unwrap_or_else(|| directory.to_string_lossy().into_owned());
+    // A `repo_root` on a network or device path is never registered: the
+    // caller keeps the registry untouched and shows the refusal instead.
+    ensure_local(&repo_root)?;
     let is_worktree = context.extra.get_bool("is_worktree").unwrap_or(false);
 
-    ValidatedWorkspace {
+    Ok(ValidatedWorkspace {
         repo_root,
         project_id: context.project_id.clone(),
         is_worktree,
-    }
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::bridge::WorkspaceContext;
+    use crate::bridge::{BridgeErrorCode, WorkspaceContext};
     use serde_json::{Map, Value};
     use std::path::Path;
 
@@ -88,7 +95,8 @@ mod tests {
         let validated = from_context(
             &context(&[("repo_root", Value::String("D:/repo".to_owned()))]),
             Path::new("D:/repo/packages/app"),
-        );
+        )
+        .expect("a local repo root validates");
 
         assert_eq!(validated.repo_root, "D:/repo");
         assert_eq!(validated.project_id, "p1");
@@ -96,7 +104,8 @@ mod tests {
 
     #[test]
     fn a_missing_repo_root_falls_back_to_the_selected_directory() {
-        let validated = from_context(&context(&[]), Path::new("D:/plain/dir"));
+        let validated =
+            from_context(&context(&[]), Path::new("D:/plain/dir")).expect("fallback validates");
 
         assert_eq!(validated.repo_root, "D:/plain/dir");
     }
@@ -106,7 +115,8 @@ mod tests {
         let validated = from_context(
             &context(&[("repo_root", Value::String("   ".to_owned()))]),
             Path::new("D:/plain/dir"),
-        );
+        )
+        .expect("fallback validates");
 
         assert_eq!(validated.repo_root, "D:/plain/dir");
     }
@@ -119,7 +129,8 @@ mod tests {
                 ("is_worktree", Value::Bool(true)),
             ]),
             Path::new("D:/wt"),
-        );
+        )
+        .expect("worktree context validates");
 
         assert!(validated.is_worktree);
     }
@@ -129,7 +140,8 @@ mod tests {
         let validated = from_context(
             &context(&[("repo_root", Value::String("D:/work/my repo".to_owned()))]),
             Path::new("D:/work/my repo"),
-        );
+        )
+        .expect("local repo root validates");
 
         let entry = validated.into_entry("2026-11-01T00:00:00Z");
 
@@ -138,5 +150,19 @@ mod tests {
         assert_eq!(entry.project_id, "p1");
         assert!(entry.checkpoint.is_none());
         assert_eq!(entry.last_opened_at, "2026-11-01T00:00:00Z");
+    }
+
+    #[test]
+    fn a_network_repo_root_is_refused() {
+        let error = from_context(
+            &context(&[(
+                "repo_root",
+                Value::String(r"\\server\share\repo".to_owned()),
+            )]),
+            Path::new("D:/repo"),
+        )
+        .expect_err("a network repo root is never registered");
+
+        assert_eq!(error.code, BridgeErrorCode::WsUnsupportedPath);
     }
 }

@@ -6,5 +6,6 @@
 //! different `project_id`.
 
 pub mod discovery;
+pub mod path_policy;
 pub mod registry;
 pub mod validate;

@@ -6,15 +6,15 @@
  */
 
 export function listPath(projectId: string): string {
-  return `/w/${projectId}/list`;
+  return `/w/${encodeURIComponent(projectId)}/list`;
 }
 
 export function boardPath(projectId: string): string {
-  return `/w/${projectId}/board`;
+  return `/w/${encodeURIComponent(projectId)}/board`;
 }
 
 export function issuePath(projectId: string, issueId: string): string {
-  return `/w/${projectId}/issue/${encodeURIComponent(issueId)}`;
+  return `/w/${encodeURIComponent(projectId)}/issue/${encodeURIComponent(issueId)}`;
 }
 
 export function isIssuePath(pathname: string): boolean {

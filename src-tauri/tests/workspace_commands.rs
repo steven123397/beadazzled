@@ -163,6 +163,20 @@ fn a_plain_directory_is_rejected_and_not_registered() {
         .workspaces
         .is_empty());
 }
+#[test]
+fn a_network_workspace_path_is_refused_before_any_filesystem_access() {
+    let dir = common::temp_dir("cmd-unc");
+    let service = service(&dir.join("config.json"));
+
+    // If the rejection were not ahead of the directory check, this add would
+    // surface WS_INACCESSIBLE (after an SMB probe) instead of the path policy.
+    let error = service
+        .add_workspace(r"\\server\share\repo")
+        .expect_err("a network workspace path is refused");
+
+    assert_eq!(error.code, BridgeErrorCode::WsUnsupportedPath);
+    assert!(service.snapshot().config.workspaces.is_empty());
+}
 
 #[test]
 fn adding_the_same_workspace_twice_does_not_duplicate_it() {

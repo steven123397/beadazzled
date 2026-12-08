@@ -46,6 +46,12 @@ export function useWorkspace(api: WorkspaceApi = workspaceApi): UseWorkspace {
     };
   }, []);
 
+  const reportError = useCallback((error: unknown) => {
+    if (alive.current) {
+      setState((previous) => ({ ...previous, error: messageOf(error) }));
+    }
+  }, []);
+
   const reload = useCallback(async () => {
     const generation = ++reloads.current;
     setState((previous) => ({ ...previous, loading: true, error: null }));
@@ -56,29 +62,37 @@ export function useWorkspace(api: WorkspaceApi = workspaceApi): UseWorkspace {
       }
     } catch (error) {
       if (alive.current && generation === reloads.current) {
-        setState((previous) => ({ ...previous, loading: false, error: messageOf(error) }));
+        setState((previous) => ({ ...previous, loading: false }));
+        reportError(error);
       }
     }
-  }, [api]);
+  }, [api, reportError]);
 
   useEffect(() => {
     void reload();
   }, [reload]);
 
   const run = useCallback(
-    async (action: () => Promise<unknown>): Promise<boolean> => {
+    async <T>(action: () => Promise<T>, onFailure: T): Promise<T> => {
       try {
-        await action();
+        const result = await action();
         await reload();
-        return true;
+        return result;
       } catch (error) {
-        if (alive.current) {
-          setState((previous) => ({ ...previous, error: messageOf(error) }));
-        }
-        return false;
+        reportError(error);
+        return onFailure;
       }
     },
-    [reload]
+    [reload, reportError]
+  );
+
+  const runAction = useCallback(
+    (action: () => Promise<unknown>): Promise<boolean> =>
+      run(async () => {
+        await action();
+        return true;
+      }, false),
+    [run]
   );
 
   const refreshBd = useCallback(async () => {
@@ -88,18 +102,19 @@ export function useWorkspace(api: WorkspaceApi = workspaceApi): UseWorkspace {
         setState((previous) => ({ ...previous, bd, error: null }));
       }
     } catch (error) {
-      if (alive.current) {
-        setState((previous) => ({ ...previous, error: messageOf(error) }));
-      }
+      reportError(error);
     }
-  }, [api]);
+  }, [api, reportError]);
 
-  const add = useCallback((path: string) => run(() => api.add(path)), [run, api]);
-  const switchTo = useCallback((path: string) => run(() => api.switchTo(path)), [run, api]);
-  const remove = useCallback((path: string) => run(() => api.remove(path)), [run, api]);
+  const add = useCallback((path: string) => runAction(() => api.add(path)), [runAction, api]);
+  const switchTo = useCallback(
+    (path: string) => runAction(() => api.switchTo(path)),
+    [runAction, api]
+  );
+  const remove = useCallback((path: string) => runAction(() => api.remove(path)), [runAction, api]);
   const relocate = useCallback(
-    (oldPath: string, newPath: string) => run(() => api.relocate(oldPath, newPath)),
-    [run, api]
+    (oldPath: string, newPath: string) => runAction(() => api.relocate(oldPath, newPath)),
+    [runAction, api]
   );
   /**
    * Saves the explicit path and hands back the probe result for that path.
@@ -110,19 +125,8 @@ export function useWorkspace(api: WorkspaceApi = workspaceApi): UseWorkspace {
    * refused.
    */
   const setBdPath = useCallback(
-    async (path: string | null): Promise<BdStatus | null> => {
-      try {
-        const status = await api.setBdPath(path);
-        await reload();
-        return status;
-      } catch (error) {
-        if (alive.current) {
-          setState((previous) => ({ ...previous, error: messageOf(error) }));
-        }
-        return null;
-      }
-    },
-    [api, reload]
+    (path: string | null): Promise<BdStatus | null> => run(() => api.setBdPath(path), null),
+    [api, run]
   );
 
   return {

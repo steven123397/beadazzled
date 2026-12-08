@@ -22,6 +22,9 @@ test('status groups follow the canonical status order, unknown statuses last', (
     issue('in_progress', { status: 'in_progress' }),
     issue('mystery', { status: 'mystery' }),
     issue('blocked', { status: 'blocked' }),
+    issue('hooked', { status: 'hooked' }),
+    issue('deferred', { status: 'deferred' }),
+    issue('pinned', { status: 'pinned' }),
   ];
 
   const groups = groupIssues(issues, 'status');
@@ -30,10 +33,13 @@ test('status groups follow the canonical status order, unknown statuses last', (
     'open',
     'in_progress',
     'blocked',
+    'deferred',
     'closed',
+    'pinned',
+    'hooked',
     'mystery',
   ]);
-  expect(groups.map((group) => group.issues.length)).toEqual([1, 1, 1, 1, 1]);
+  expect(groups.map((group) => group.issues.length)).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
 });
 
 test('priority groups sort numerically from P0', () => {
