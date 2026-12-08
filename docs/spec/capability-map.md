@@ -21,14 +21,14 @@ Windows 桌面应用，成为 **beads 前端在 Windows 上的最好选择**：L
 |---|---|---|
 | 桌面壳 | Tauri v2（Rust 后端） | 安装包体积、WebView2 复用、进程控制能力 |
 | 前端 | React 19 + TypeScript + Vite | 团队与生态熟悉度 |
-| 样式 | Tailwind v4 + CSS 变量 | 主题与密度可控 |
-| 组件 | shadcn/ui 源码内联（基于 Radix） | 组件进仓库、可改可审计；不引入运行时组件库 |
+| 样式 | Tailwind v4 + CSS 变量 | 主题与密度可控；Arc foundation 变量映射到既有令牌 |
+| 组件 | vendored Arc 组件（`src/components/arc/`）+ `ui/` 适配层 | 源码进仓库可审计；适配层保持既有 API 并委托 Arc 原语；不引入运行时组件库 |
 | 命令面板 | cmdk | Linear 式 ⌘K |
 | 拖拽 | dnd-kit（含 keyboard sensor） | 看板键盘可达 |
 | 虚拟滚动 | `@tanstack/react-virtual` | 1000 条 60fps |
 | 状态 | Zustand + 归一化 ticket store | 无 HTTP，不引入 TanStack Query |
 | 路由 | react-router-dom v7（hash history） | 深链接与返回 |
-| UI 参考 | Circle（MIT）· Cuelark Linear 主题（MIT） | 按组件移植、记 NOTICE；见 [ADR-0001](../adr/0001-ui-foundation-and-linear-references.md) |
+| UI 参考 | Arc（MIT 免费档）· Circle（MIT）· Cuelark Linear 主题（MIT） | 按组件移植、记 NOTICE；见 [ADR-0001](../adr/0001-ui-foundation-and-linear-references.md)（Arc 组件来源与覆盖率口径见 ADR-0019） |
 | Markdown | react-markdown + remark-gfm + rehype-sanitize | 详情页文档阅读 |
 | 测试 | Vitest + Testing Library / cargo test / Playwright / tauri-driver | 见测试策略 |
 | 发布 | NSIS x64 + tauri-plugin-updater（minisign）+ GitHub Releases | 不做 Authenticode，见 `SPEC-release` |
@@ -45,7 +45,7 @@ Windows 桌面应用，成为 **beads 前端在 Windows 上的最好选择**：L
 | 类型检查 | `npm run typecheck` |
 | Lint | `npm run lint` |
 | 前端单测 | `npm run test:unit` |
-| 覆盖率 | `npm run test:unit -- --coverage` |
+| 覆盖率 | `npm run test:unit:coverage`（统计口径见 ADR-0019） |
 | Rust 测试 | `npm run test:rust` |
 | 生成 TS 绑定 | `npm run gen:bindings` |
 | 绑定漂移 | `npm run check:bindings` |
@@ -64,6 +64,8 @@ src/
   app/                应用壳：路由、providers、全局键盘、状态栏
   features/           功能面：list / board / detail / settings / workspace
   components/         共享展示组件（无业务逻辑）
+    arc/              vendored Arc 组件（免费档）与 foundation 令牌
+    ui/               保持既有 API 的适配层，委托 arc/ 原语
   lib/                IPC 客户端、store、i18n、markdown、格式化
     issues/         中立 byId 索引与安全查找（store / view 共用）
     records.ts      无原型记录构造叶子（sync / store 共用）
