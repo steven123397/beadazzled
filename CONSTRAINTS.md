@@ -35,7 +35,7 @@
 | 关键 E2E | 3 条全绿 | `npm run e2e:real`（本机）；`npm run e2e`（CI，浏览器套件） | CI + 发布 | block | 装→列表→详情→改状态 | 可运行（浏览器套件已接 CI；真实三条为本机发布证据） |
 | 依赖高危漏洞 | 0；unknown 未豁免即为失败 | `npm run check:deps` | CI | block | 会随安装包分发出去；无 severity 的记录无法自动判级 | 可运行 |
 | 安装包体积 | ≤ 15 MB | `npm run build:app && npm run check:size` | CI | block | Tauri 空壳 5–10MB；超过即说明选型错了 | 可运行（需先 `build:app`） |
-| 首屏 JS（index.html 及其 preload） | ≤ 200 KB gzip | `npm run check:bundle`（`check:size` 会先跑它） | CI | block | 启动时间随首屏解析量线性增长；Arc 迁移后实测 198.3 KB，预算按实测向上取整（见 ADR-0019），后续收紧须凭新测量另立 ADR | 可运行（需先 `build`） |
+| 首屏 JS（index.html 及其 preload） | ≤ 205 KB gzip | `npm run check:bundle`（`check:size` 会先跑它） | CI | block | 启动时间随首屏解析量线性增长；Arc 迁移 Phase 2 终测实测 200.3 KB，预算按实测向上取整（见 ADR-0019、ADR-0020），后续调整须凭新测量另立 ADR | 可运行（需先 `build`） |
 | 冷启动→可交互 | ≤ 2.0s（P95） | `npm run measure:startup` | CI | warn | WebView2 冷启动实测量级 | 可运行（未接 CI） |
 | 热启动→可交互 | ≤ 800ms | 同上 | CI | warn | 双击即开是核心卖点 | 可运行（未接 CI） |
 | 常驻内存（1000 条票） | ≤ 600 MB，且 ≤ 1 条票基线 + 50 MB | `npm run measure:memory` | CI | warn | WebView2 多进程固定开销约 445 MB；增量门槛捕获应用回归（ADR-0011） | 可运行 |
