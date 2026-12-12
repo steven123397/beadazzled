@@ -20,7 +20,7 @@ test('opening settings makes no bd call and writes preferences', async ({ page }
 
   await page.getByLabel('主题: 跟随系统').click();
   await page.getByRole('radio', { name: '深色' }).click();
-  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => localStorage.getItem('beadazzled.theme'))).toBe('dark');
 
   const calls = await invokeLog(page);

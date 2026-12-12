@@ -33,6 +33,7 @@ import { createListViewState } from '@/lib/view/state';
 import { usePersistedView } from '@/lib/view/usePersistedView';
 import type { UseWrite } from '@/lib/writes/useWrite';
 
+import styles from './Board.module.css';
 import { Column } from './Column';
 import {
   buildBoard,
@@ -449,7 +450,7 @@ export function BoardView({
           onDragEnd={onDragEnd}
           onDragCancel={onDragCancel}
         >
-          <div className="thin-scrollbar flex min-h-0 flex-1 gap-3 overflow-x-auto p-3">
+          <div className="thin-scrollbar flex min-h-0 flex-1 gap-3.5 overflow-x-auto p-3.5">
             {board.columns.map((column) => (
               <Column
                 key={column.id}
@@ -500,18 +501,18 @@ function LoadingBoard() {
       role="status"
       aria-busy="true"
       aria-label={t('list.state.loading')}
-      className="flex min-h-0 flex-1 gap-3 overflow-hidden p-3"
+      className="flex min-h-0 flex-1 gap-3.5 overflow-hidden p-3.5"
     >
       {Array.from({ length: 5 }, (_, index) => (
         <div
           key={index}
           data-testid="board-skeleton-column"
           aria-hidden="true"
-          className="flex h-full w-72 shrink-0 flex-col gap-2 rounded-md border border-border bg-muted/30 p-2"
+          className={`flex h-full w-72 shrink-0 flex-col gap-2 p-2 ${styles.column}`}
         >
           <span className="h-3 w-20 rounded bg-muted" />
-          <span className="h-24 rounded-md bg-raised" />
-          <span className="h-24 rounded-md bg-raised" />
+          <span className={`h-24 ${styles.skeletonCard}`} />
+          <span className={`h-24 ${styles.skeletonCard}`} />
         </div>
       ))}
     </div>

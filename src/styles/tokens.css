@@ -53,9 +53,17 @@
   --shadow-sm: 0 1px 3px rgb(16 17 20 / 0.07), 0 1px 2px rgb(16 17 20 / 0.04);
   --shadow-md: 0 8px 24px rgb(16 17 20 / 0.1), 0 2px 6px rgb(16 17 20 / 0.06);
   --shadow-popover: 0 12px 32px rgb(16 17 20 / 0.16), 0 2px 8px rgb(16 17 20 / 0.08);
+
+  /* Overlay scrim shared by the palette/help/diagnostics backdrops; same in
+     both themes, so it lives only here and inherits into dark. */
+  --scrim: oklch(10% 0 0 / 0.6);
+  /* Softer variant for the diagnostics drawer backdrop (was bg-black/40). */
+  --scrim-soft: oklch(10% 0 0 / 0.4);
+  /* Keyboard-hint label size used by the palette/help overlays. */
+  --text-kbd: 11px;
 }
 
-.dark {
+:root[data-theme='dark'] {
   color-scheme: dark;
 
   --background: #08090a;
@@ -88,6 +96,102 @@
   --shadow-popover: 0 12px 32px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.45);
 }
 
+/* Arc token mapping. src/components/arc/foundation.css is imported first in
+   globals.css; this layer re-points the names Arc components consume at the
+   contrast-tuned tokens above, so the formal app keeps its palette values
+   (same-name vars like --background/--foreground/--border keep the values in
+   the :root blocks above, which also load after foundation.css). Variables
+   with no app equivalent (tones, easings, durations, gradients) keep the
+   foundation values. No data-accent is set by the app: accent maps to the
+   brand --primary, so foundation's per-accent blocks apply only when a
+   data-accent attribute is present, which the formal app never sets. */
+:root {
+  --surface: var(--card);
+  --surface-raised: var(--raised);
+  --surface-muted: var(--muted);
+  --text-secondary: var(--muted-foreground);
+  --text-muted: var(--muted-foreground);
+  --accent: var(--primary);
+  --accent-strong: var(--primary-text);
+  --accent-subtle: color-mix(in oklab, var(--primary) 12%, transparent);
+  --accent-foreground: var(--primary-foreground);
+  --danger: var(--destructive);
+  --info: var(--primary-text);
+  --control-on: var(--primary);
+  --control-fill: var(--primary);
+  --control-glyph: var(--primary-foreground);
+  --control-thumb: var(--primary-foreground);
+  --control-thumb-on: var(--primary-foreground);
+  --control-track: var(--muted);
+  --control-track-hover: var(--border-strong);
+  --control-height-sm: var(--control-sm);
+  --control-height-md: var(--control-md);
+  --control-height-lg: 36px;
+  --text-xs: 12px;
+  --text-sm: var(--ui-font);
+  --text-base: 14px;
+  --text-lg: var(--doc-font);
+  --text-xl: 18px;
+  --text-2xl: 22px;
+  --text-field: var(--ui-font);
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --radius-surface: 14px;
+  --space-5: 16px;
+  --shadow-resting: var(--shadow-xs);
+  --shadow-raised: var(--shadow-md);
+  --shadow-floating: var(--shadow-popover);
+  --font-body: var(--font-sans);
+  --font-display: var(--font-sans);
+}
+
+:root[data-theme='dark'] {
+  --surface: var(--card);
+  --surface-raised: var(--raised);
+  --surface-muted: var(--muted);
+  --text-secondary: var(--muted-foreground);
+  --text-muted: var(--muted-foreground);
+  --accent: var(--primary);
+  --accent-strong: var(--primary-text);
+  --accent-subtle: color-mix(in oklab, var(--primary) 18%, transparent);
+  --accent-foreground: var(--primary-foreground);
+  --danger: var(--destructive);
+  --info: var(--primary-text);
+  --control-on: var(--primary);
+  --control-fill: var(--primary);
+  --control-glyph: var(--primary-foreground);
+  --control-thumb: var(--primary-foreground);
+  --control-thumb-on: var(--primary-foreground);
+  --control-track: var(--muted);
+  --control-track-hover: var(--border-strong);
+  --control-height-sm: var(--control-sm);
+  --control-height-md: var(--control-md);
+  --control-height-lg: 36px;
+  --text-xs: 12px;
+  --text-sm: var(--ui-font);
+  --text-base: 14px;
+  --text-lg: var(--doc-font);
+  --text-xl: 18px;
+  --text-2xl: 22px;
+  --text-field: var(--ui-font);
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --radius-surface: 14px;
+  --space-5: 16px;
+  --shadow-resting: var(--shadow-xs);
+  --shadow-raised: var(--shadow-md);
+  --shadow-floating: var(--shadow-popover);
+  --font-body: var(--font-sans);
+  --font-display: var(--font-sans);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --text-field: 16px;
+    --text-field-floor: 16px;
+  }
+}
+
 /* Tailwind v4 reads these to expose bg-background, text-muted-foreground, ... */
 @theme inline {
   --color-background: var(--background);
@@ -107,6 +211,7 @@
   --color-destructive: var(--destructive);
   --color-warning: var(--warning);
   --color-success: var(--success);
+  --color-info: var(--info);
   --color-hover: var(--hover);
   --color-selected: var(--selected);
   --color-selected-foreground: var(--selected-foreground);

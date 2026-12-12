@@ -171,7 +171,7 @@ export function DetailView({
       value: issue.acceptance_criteria ?? '',
       emptyText: t('detail.acceptance.empty'),
       multiline: true,
-      className: 'mt-6',
+      className: 'mt-7',
     },
   ];
 
@@ -227,7 +227,7 @@ export function DetailView({
           </p>
         )}
 
-        <div className="mt-6 grid gap-8 min-[1000px]:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="mt-7 grid gap-8 min-[1000px]:grid-cols-[minmax(0,1fr)_280px]">
           <div className="min-w-0">
             {editorSections.slice(1).map((config) => (
               <EditableSection
@@ -326,7 +326,7 @@ function EditableSection({
   return (
     <section aria-labelledby={config.headingId} className={config.className}>
       <div className="flex items-center justify-between gap-2">
-        <h2 id={config.headingId} className="text-sm font-semibold">
+        <h2 id={config.headingId} className="text-sm font-medium text-muted-foreground">
           {config.label}
         </h2>
         {canEdit && editing === null ? (
@@ -370,8 +370,8 @@ function CollapsibleField({
   onOpenLink: (url: string) => Promise<void>;
 }) {
   return (
-    <details className="group mt-6">
-      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-semibold">
+    <details className="group mt-7">
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-muted-foreground">
         {label}
         <ChevronRight
           aria-hidden="true"

@@ -2,7 +2,8 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { buttonVariants, type ButtonProps } from './button';
+import { Button, type ButtonProps } from './button';
+import styles from './button.module.css';
 
 export type IconButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -25,25 +26,19 @@ export function IconButton({
   ...props
 }: IconButtonProps) {
   return (
-    <button
+    <Button
       type="button"
+      variant={variant}
+      size="icon"
       aria-label={label}
       title={label}
-      className={cn(buttonVariants({ variant, size: 'icon' }), sizeClass(size), className)}
+      className={cn(
+        size === 'xs' ? styles.iconSizeXs : size === 'md' ? styles.iconSizeMd : undefined,
+        className
+      )}
       {...props}
     >
       {children}
-    </button>
+    </Button>
   );
-}
-
-function sizeClass(size: 'xs' | 'sm' | 'md'): string {
-  switch (size) {
-    case 'xs':
-      return 'size-control-xs';
-    case 'md':
-      return 'size-control-md';
-    default:
-      return 'size-control-sm';
-  }
 }

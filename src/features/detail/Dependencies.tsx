@@ -19,8 +19,8 @@ export function Dependencies({
   const blocks = getBlocks(index, issue.id);
 
   return (
-    <section aria-labelledby="detail-dependencies" className="mt-6">
-      <h2 id="detail-dependencies" className="text-sm font-semibold">
+    <section aria-labelledby="detail-dependencies" className="mt-7">
+      <h2 id="detail-dependencies" className="text-sm font-medium text-muted-foreground">
         {t('detail.dependencies.title')}
       </h2>
       {blockedBy.length === 0 && blocks.length === 0 ? (
@@ -61,7 +61,7 @@ function Group({
           {refs.length}
         </span>
       </h3>
-      <ul className="mt-1 space-y-0.5">
+      <ul className="mt-1 divide-y divide-border-subtle">
         {refs.map((ref) => (
           <li key={ref.id}>
             {ref.issue === undefined ? (

@@ -2,6 +2,8 @@ import { useI18n } from '@/lib/i18n/I18nProvider';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
+export const LABEL_COLORS = ['teal', 'sky', 'orchid', 'violet', 'rose', 'amber'] as const;
+
 export interface LabelChipsProps {
   labels: readonly string[];
   max?: number;
@@ -31,6 +33,7 @@ export function LabelChips({
       {visibleLabels.map((label, index) => (
         <Badge
           key={`${label}-${index}`}
+          color={LABEL_COLORS[index % LABEL_COLORS.length]}
           className={cn('min-w-0', badgeClassName)}
           title={showTitle ? label : undefined}
         >

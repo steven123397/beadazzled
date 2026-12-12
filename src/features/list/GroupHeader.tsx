@@ -40,7 +40,7 @@ export function GroupHeader({
   return (
     <div
       role="listitem"
-      className="absolute left-1 right-1 top-0.5 rounded-md bg-muted/50"
+      className="absolute left-1 right-1 top-0.5 rounded-[var(--radius-control)] bg-muted/50"
       style={{
         height: `calc(${GROUP_HEIGHT}px - 6px)`,
         transform: `translateY(${start}px)`,
@@ -50,7 +50,7 @@ export function GroupHeader({
         type="button"
         aria-expanded={!collapsed}
         onClick={() => onToggle(groupKey)}
-        className="flex h-full w-full items-center gap-2 rounded-md px-3 text-left text-sm font-medium transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+        className="flex h-full w-full items-center gap-2 rounded-[var(--radius-control)] px-3 text-left text-sm font-medium transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
       >
         <ChevronDown
           aria-hidden="true"

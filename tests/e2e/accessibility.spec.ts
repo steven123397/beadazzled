@@ -73,7 +73,7 @@ test('the dark theme has no serious or critical violations', async ({ page }) =>
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'List' })).toBeVisible();
-  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   expect(await seriousViolations(page)).toEqual([]);
 

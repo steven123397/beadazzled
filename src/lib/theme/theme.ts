@@ -24,7 +24,9 @@ export function nextTheme(preference: Theme): Theme {
 }
 
 export function applyTheme(root: HTMLElement, resolved: ResolvedTheme): void {
-  root.classList.toggle('dark', resolved === 'dark');
+  root.setAttribute('data-theme', resolved);
+  // Drop the pre-migration class if a stale page still carries it.
+  root.classList.remove('dark');
   root.style.colorScheme = resolved;
 }
 

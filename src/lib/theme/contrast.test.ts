@@ -24,7 +24,7 @@ test('contrastRatio matches WCAG extremes', () => {
 });
 
 test('body text meets 4.5:1 in both themes', () => {
-  for (const selector of [':root', '.dark']) {
+  for (const selector of [':root', ":root[data-theme='dark']"]) {
     const tokens = block(selector);
     expect(
       contrastRatio(tokens.foreground, tokens.background),
@@ -38,7 +38,7 @@ test('body text meets 4.5:1 in both themes', () => {
 });
 
 test('secondary text still meets 4.5:1 in both themes', () => {
-  for (const selector of [':root', '.dark']) {
+  for (const selector of [':root', ":root[data-theme='dark']"]) {
     const tokens = block(selector);
     expect(
       contrastRatio(tokens['muted-foreground'], tokens.background),
@@ -48,7 +48,7 @@ test('secondary text still meets 4.5:1 in both themes', () => {
 });
 
 test('error text meets 4.5:1 in both themes', () => {
-  for (const selector of [':root', '.dark']) {
+  for (const selector of [':root', ":root[data-theme='dark']"]) {
     const tokens = block(selector);
     expect(
       contrastRatio(tokens.destructive, tokens.background),
@@ -58,7 +58,7 @@ test('error text meets 4.5:1 in both themes', () => {
 });
 
 test('sync status tones meet 4.5:1 in both themes', () => {
-  for (const selector of [':root', '.dark']) {
+  for (const selector of [':root', ":root[data-theme='dark']"]) {
     const tokens = block(selector);
     for (const tone of ['warning', 'success']) {
       expect(

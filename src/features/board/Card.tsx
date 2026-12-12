@@ -4,11 +4,28 @@ import { Ban, GripVertical } from 'lucide-react';
 
 import type { Issue } from '@/bindings/bd';
 import { LabelChips } from '@/components/label-chips';
+import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { PriorityIcon } from '@/components/ui/priority-icon';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { cn } from '@/lib/utils';
 
+import styles from './Board.module.css';
 import type { BoardCard, ColumnId } from './columns';
+
+/**
+ * Priority pill tones, most urgent first: P0 danger, P1 warning, P2 accent,
+ * P3 secondary, P4 muted. The semantic Badge variants carry these; the
+ * categorical color prop would override the tone with a hue and cannot
+ * express the P3/P4 neutral tiers.
+ */
+const PRIORITY_VARIANTS: Record<number, BadgeVariant> = {
+  0: 'danger',
+  1: 'warning',
+  2: 'accent',
+  3: 'neutral',
+  4: 'neutral',
+};
 
 export type CardProps = {
   card: BoardCard;
@@ -57,22 +74,27 @@ export function CardBody({
         ? `${t('board.card.manualBlocked')} · ${blockedBy}: ${blockedIds}`
         : `${blockedBy}: ${blockedIds}`;
   const blocked = manual || blockers.length > 0;
-  const chipClass = `flex min-w-0 shrink-0 items-center gap-0.5 rounded-sm px-1 ${
-    focused ? 'bg-selected-foreground/10 text-selected-foreground' : 'bg-warning/12 text-warning'
-  }`;
-  // Secondary text sits on `--selected` while focused; the muted tone only
-  // reaches 4.1:1 there at 11px, below the 4.5:1 floor for small text.
+  // Secondary text keeps the foreground tone while focused: on the accent
+  // tint the muted tone is at best marginal for small text, and the stronger
+  // tone is also what marks the focused card at a glance.
   const secondary = focused ? 'text-selected-foreground' : 'text-muted-foreground';
+  const priority = Math.min(Math.max(issue.priority, 0), 4);
 
   return (
     <>
       <div className={`flex items-center gap-1.5 text-2xs ${secondary}`}>
         <PriorityIcon priority={issue.priority} />
-        <span className="tabular-nums">P{issue.priority}</span>
+        <Badge
+          pill
+          variant={PRIORITY_VARIANTS[priority]}
+          className={priority === 4 ? styles.priorityPillMuted : undefined}
+        >
+          P{issue.priority}
+        </Badge>
         <span className="min-w-0 truncate font-mono">{issue.id}</span>
         {blocked ? (
           blockedDetail === '' ? (
-            <span className={chipClass}>
+            <span className={styles.blockedChip}>
               <Ban aria-hidden="true" className="size-3 shrink-0" />
               <span className="truncate">{blockedLabel}</span>
             </span>
@@ -83,7 +105,7 @@ export function CardBody({
                 // order only while its card is the focused one.
                 tabIndex={focused ? 0 : -1}
                 aria-label={blockedDetail}
-                className={chipClass}
+                className={styles.blockedChip}
               >
                 <Ban aria-hidden="true" className="size-3 shrink-0" />
                 <span className="truncate">{blockedLabel}</span>
@@ -100,11 +122,11 @@ export function CardBody({
         {dragHandle}
       </div>
 
-      <p className="mt-1 line-clamp-3 text-sm font-medium leading-snug" title={issue.title}>
+      <p className="mt-[5px] line-clamp-2 text-sm font-medium leading-snug" title={issue.title}>
         {issue.title}
       </p>
 
-      <div className="mt-auto flex items-center gap-1 overflow-hidden pt-1.5">
+      <div className="mt-auto flex items-center gap-1 overflow-hidden pt-2">
         <LabelChips
           labels={issue.labels}
           badgeClassName="truncate"
@@ -161,11 +183,13 @@ export const Card = memo(function Card({
       onClick={() => onOpen(issue)}
       onFocus={() => onFocus(issue.id)}
       onPointerDown={listeners?.onPointerDown as PointerEventHandler<HTMLDivElement> | undefined}
-      className={`absolute left-0 flex w-full cursor-grab flex-col overflow-hidden rounded-md border bg-raised p-2 text-xs shadow-xs transition-colors ${
-        focused
-          ? 'border-ring bg-selected text-selected-foreground'
-          : 'border-border hover:bg-hover'
-      } ${pending ? 'opacity-70' : ''} ${isDragging ? 'opacity-30' : ''}`}
+      className={cn(
+        'absolute left-0 flex w-full cursor-grab flex-col overflow-hidden text-xs',
+        styles.card,
+        focused && styles.cardFocused,
+        pending && 'opacity-70',
+        isDragging && 'opacity-30'
+      )}
       // Position with `top` rather than a translate: dnd-kit measures the
       // draggable rect with transforms ignored, and a translate would make it
       // think every virtualized card sits at the top of its column.

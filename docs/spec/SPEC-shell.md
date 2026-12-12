@@ -90,13 +90,14 @@ Hash 路由（`react-router-dom` v7），工作区由 `projectId` 标识：
 - 模糊匹配在 1000 条票 + 200 个动作下 ≤50ms。
 - `Enter` 执行，`↑/↓` 移动，`Esc` 关闭；支持鼠标但不依赖鼠标。
 - 输入 `>` 只显示动作，输入 `#` 只显示票（可选语法，v0.1.0 实现）。
+- 保留 `cmdk` 不换 Arc 面板区块：其列表未虚拟化，1000 条票下会击穿上面 ≤50ms 的契约。
 
 ## UI 基线与参考实现
 
 决策见 [ADR-0001](../adr/0001-ui-foundation-and-linear-references.md)。摘要：
 
-- **组件基线**：shadcn/ui 源码内联到 `src/components/ui/`（MIT，基于 Radix）；命令面板 `cmdk`，拖拽 `dnd-kit`，虚拟滚动 `@tanstack/react-virtual`。不引入运行时成品组件库。
-- **主题 token**：以 Cuelark UI 的 Linear 主题（MIT）为起点，落到 `src/styles/tokens.css` 后按本项目预算调整；不使用 Linear 商标、Logo、品牌文案。
+- **组件基线**：页面控件经 `src/components/ui/` 适配层委托 vendored 的 Arc 组件（`src/components/arc/`，免费档 MIT 子集源码进仓：badge/button/dialog/empty-state/input/textarea/skeleton/tooltip 与 foundation/motion 令牌），适配层保持既有 API 与尺寸语义；Menu、PopoverSelect、Avatar、CopyNotice 与 DialogSurface 保留既有实现（契约兼容原因见各文件注释）。命令面板 `cmdk`，拖拽 `dnd-kit`，虚拟滚动 `@tanstack/react-virtual`。不引入运行时成品组件库，Arc Pro 组件不采用。
+- **主题 token**：以 Cuelark UI 的 Linear 主题（MIT）为起点，落到 `src/styles/tokens.css` 后按本项目预算调整；Arc foundation 的 CSS 变量在同一文件映射到既有调校令牌（accent 即品牌 `--primary`，正式应用不设置 `data-accent`）。不使用 Linear 商标、Logo、品牌文案。
 - **主要参考**：Circle（MIT，纯前端）。`components/layout/main-layout.tsx`、`sidebar/`、`command-palette.tsx` 对应本模块；列表/详情/看板的参考见各自 spec。
 - **移植规则**：只取需要的单文件；把 `next/link`、`next/navigation`、`useParams`、`nuqs`、`mock-data` 换成本项目的 react-router、URL 状态、store/writes；按 2 空格 Prettier 重新格式化；颜色只走 token。
 - **许可证红线**：可复制 MIT / Apache-2.0 / ISC / BSD，并在 `NOTICE` 记录来源仓库、路径、commit；AGPL（Plane）、EPL（Huly）、ELv2（Exponential）只看不抄；CC BY-NC 不参考。
@@ -122,14 +123,14 @@ CSS 变量令牌（`src/styles/tokens.css`），起点为 Cuelark UI 的 Linear 
   --warning: #9a6400;
   --success: #1d7a4a;
   --radius: 8px;
-  --row-height: 36px;
+  --row-height: 42px;
   --ui-font: 13px;
   --doc-font: 15px;
   --doc-leading: 1.65;
   --doc-measure: 72ch;
 }
 
-.dark {
+:root[data-theme='dark'] {
   --background: #08090a;
   --foreground: #f7f8f8;
   --card: #0f1011;
@@ -142,10 +143,10 @@ CSS 变量令牌（`src/styles/tokens.css`），起点为 Cuelark UI 的 Linear 
 }
 ```
 
-- `light` / `dark` / `system` 三档；`system` 跟随 `prefers-color-scheme`，切换即时生效、无需重载、持久化。
+- `light` / `dark` / `system` 三档；`system` 跟随 `prefers-color-scheme`，切换即时生效、无需重载、持久化。深色经 `<html>` 的 `data-theme="dark"` 属性生效（无 `.dark` class）；`index.html` 在模块加载前由 `public/theme-bootstrap.js` 预置该属性避免闪烁（生产 CSP 禁内联脚本），持久化键与语义不变。
 - 正文对比度 ≥4.5:1；大字号 ≥3:1（CONSTRAINTS）。
-- 间距 4px 基准；列表行高 36px；详情正文 15px / 1.65 / 最大 72ch。
-- 不使用成品组件库的主题层；Radix 只提供行为与可访问性。
+- 间距 4px 基准；列表行高 42px；详情正文 15px / 1.65 / 最大 72ch。
+- Arc foundation 的主题层全局加载，令牌在 `tokens.css` 映射到既有值后生效；迁移后的混合旋钮：控件圆角 10px、面板圆角 14px，字号与高度下限不变（13px 正文、26/32px 控件、42px 行高、120px 卡片）。Radix 只提供行为与可访问性。
 
 ## i18n
 
@@ -192,8 +193,9 @@ src/app/
   shell/             Layout、侧栏、顶栏、状态栏、欢迎页
   keyboard/          快捷键注册、焦点分区、帮助面板
   palette/           命令面板（动作 + 票搜索）
-src/components/ui/    shadcn 源码组件（button、dialog、command、sidebar 等）
-src/components/      Button、Menu、Dialog、Toast 等本项目共享原语（基于 ui/）
+src/components/ui/    适配层：保持既有 API，委托 arc/ 原语（badge/button/dialog/input 等）
+src/components/arc/   vendored Arc 组件（免费档）+ foundation/motion 令牌
+src/components/      filter-bar、label-chips、view-states 等共享组件
 src/lib/i18n/        en.ts、zh-CN.ts、t()
 src/lib/persisted.ts localStorage 安全读写；i18n / theme / layout 共用（ADR-0017）
 src/styles/          tokens.css、globals.css

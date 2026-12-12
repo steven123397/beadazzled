@@ -39,7 +39,7 @@ export function SyncSection({ copy = copyText }: { copy?: (text: string) => Prom
 
   return (
     <SettingsSection id="settings-sync" title={t('settings.sync')}>
-      <dl className="space-y-1 rounded-md border border-border bg-raised p-3 text-xs">
+      <dl className="space-y-1 rounded-[var(--radius-panel)] border border-border bg-raised p-3 text-xs shadow-xs">
         <InfoRow label={t('settings.sync.state')} value={t(label.key, label.vars)} />
         <InfoRow
           label={t('settings.sync.lastSeq')}
@@ -88,7 +88,7 @@ export function SyncSection({ copy = copyText }: { copy?: (text: string) => Prom
               <summary className="cursor-pointer text-muted-foreground">
                 {t('settings.sync.details')}
               </summary>
-              <pre className="mt-1 overflow-auto rounded border border-border bg-muted p-2 text-2xs text-foreground">
+              <pre className="mt-1 overflow-auto rounded-[var(--radius-control)] border border-border bg-muted p-2 font-mono text-2xs text-foreground shadow-xs">
                 {JSON.stringify(shownError.detail, null, 2)}
               </pre>
             </details>
@@ -96,7 +96,7 @@ export function SyncSection({ copy = copyText }: { copy?: (text: string) => Prom
         </div>
       )}
       {sync.kind === 'journal-disabled' ? (
-        <div className="space-y-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-xs">
+        <div className="space-y-2 rounded-[var(--radius-panel)] border border-warning/40 bg-warning/10 p-3 text-xs shadow-xs">
           <p className="text-warning">{t('settings.sync.journalOff')}</p>
           <p className="text-muted-foreground">{t('settings.sync.journalHint')}</p>
           <code className="block select-all rounded border border-border bg-muted px-2 py-1 font-mono text-2xs text-foreground">

@@ -1,0 +1,21 @@
+.fieldWrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+/* Arc fields always render their label; the app exposes the accessible name
+   through aria-label instead, so the visible label is clipped for sighted
+   users while remaining the input's programmatic label. */
+.fieldWrap label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sizeSm input {
+  min-height: var(--control-height-sm);
+}

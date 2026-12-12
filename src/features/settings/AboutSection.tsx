@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import appIcon from '@/assets/app-icon.svg';
 import type { BdStatus } from '@/bindings/bd';
 import { activeWorkspace, useWorkspaceContext } from '@/app/shell/WorkspaceProvider';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useAppVersion } from '@/lib/app-version';
 import { messageOf } from '@/lib/errors';
@@ -94,9 +95,11 @@ export function AboutSection() {
             <h2 id="settings-about" className="text-xl font-semibold">
               beadazzled
             </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t('settings.about.tagline')}
-              {version === null ? null : ` · ${t('settings.about.version', { version })}`}
+            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              <span>{t('settings.about.tagline')}</span>
+              {version === null ? null : (
+                <Badge variant="accent">{t('settings.about.version', { version })}</Badge>
+              )}
             </p>
           </div>
           {update.kind === 'available' && confirmingInstall ? (
@@ -145,8 +148,8 @@ export function AboutSection() {
       <p className="text-xs text-muted-foreground">{updateMessage()}</p>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold">{t('settings.about.links')}</h3>
-        <ul className="divide-y divide-border rounded-md border border-border bg-raised">
+        <h3 className="text-sm font-medium">{t('settings.about.links')}</h3>
+        <ul className="divide-y divide-border rounded-[var(--radius-panel)] border border-border bg-raised shadow-xs">
           {LINKS.map((link) => (
             <li key={link.href} className="flex items-center justify-between gap-4 px-3 py-2">
               <span className="text-xs">{t(link.labelKey)}</span>
@@ -174,8 +177,8 @@ export function AboutSection() {
         </p>
       )}
 
-      <details className="group rounded-md border border-border bg-raised">
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-hover">
+      <details className="group rounded-[var(--radius-panel)] border border-border bg-raised shadow-xs">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-[var(--radius-panel)] px-3 py-2.5 text-sm transition-colors hover:bg-hover">
           <ChevronRight
             aria-hidden="true"
             className="size-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"

@@ -4,6 +4,7 @@ import { Inbox, TriangleAlert } from 'lucide-react';
 
 import type { Issue, SyncState } from '@/bindings/bd';
 import { issuePath } from '@/app/paths';
+import { EmptyState as ArcEmptyState } from '@/components/arc/empty-state/empty-state';
 import { Button } from '@/components/ui/button';
 import { StateBadge } from '@/components/ui/state-badge';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -40,11 +41,32 @@ export function StateScreen({
   className,
   children,
 }: StateScreenProps) {
+  // The plain muted case (string title/body) renders through Arc's EmptyState.
+  // The danger tone and non-string copy keep the medallion structure below:
+  // Arc has no danger tone or role pass-through, and ErrorState's alert
+  // semantics and two-paragraph body must not change.
+  if (
+    tone !== 'danger' &&
+    typeof title === 'string' &&
+    (body === undefined || typeof body === 'string')
+  ) {
+    return (
+      <div
+        role={role}
+        className={cn(
+          'flex flex-1 items-center justify-center rounded-[var(--radius-panel)]',
+          className
+        )}
+      >
+        <ArcEmptyState icon={icon} title={title} description={body ?? ''} action={children} />
+      </div>
+    );
+  }
   return (
     <div
       role={role}
       className={cn(
-        'flex flex-1 flex-col items-center justify-center gap-2.5 p-6 text-center',
+        'flex flex-1 flex-col items-center justify-center gap-2.5 rounded-[var(--radius-panel)] p-6 text-center',
         className
       )}
     >
@@ -64,7 +86,7 @@ export function EmptyState({ footer }: EmptyStateProps = {}) {
   const { t } = useI18n();
   return (
     <StateScreen
-      icon={<Inbox aria-hidden="true" className="size-4" />}
+      icon={<Inbox aria-hidden="true" className="size-6" />}
       title={t('list.state.empty.title')}
       body={t('list.state.empty.body')}
     >

@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react';
 import { Navigate, NavLink, useParams } from 'react-router-dom';
 
-import { navLinkClass } from '@/components/nav-link';
 import type { MessageKey } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { cn } from '@/lib/utils';
 
 // Registers the settings catalog; the module lives in this route chunk so the
 // copy never reaches the first-screen bundle.
@@ -42,6 +42,20 @@ function isSection(value: string | undefined): value is Section {
 }
 
 /**
+ * Settings-local section nav: the active section gets a soft accent tint
+ * with an inset accent-mix hairline, so the shared shell nav-link contract
+ * (and its selected surface) stays untouched.
+ */
+function settingsNavLinkClass(isActive: boolean): string {
+  return cn(
+    'flex h-control-sm w-full items-center rounded-[var(--radius-control)] px-2 text-sm transition-colors',
+    isActive
+      ? 'bg-[var(--accent-subtle)] font-medium text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_30%,transparent)]'
+      : 'text-muted-foreground hover:bg-hover hover:text-foreground'
+  );
+}
+
+/**
  * The settings surface with one section per route (`#/settings/general`, …),
  * so a long list such as the workspace registry scrolls the page itself
  * instead of stretching one shared document.
@@ -64,7 +78,10 @@ export function SettingsView() {
         <ul className="mt-3 flex flex-col gap-0.5">
           {SECTIONS.map((key) => (
             <li key={key}>
-              <NavLink to={`/settings/${key}`} className={({ isActive }) => navLinkClass(isActive)}>
+              <NavLink
+                to={`/settings/${key}`}
+                className={({ isActive }) => settingsNavLinkClass(isActive)}
+              >
                 {t(SECTION_LABELS[key])}
               </NavLink>
             </li>

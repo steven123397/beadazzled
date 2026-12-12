@@ -249,6 +249,18 @@ test('a status and priority from a newer bd stay visible and selectable', () => 
   expect(within(menu('Priority')).getByRole('radio', { name: 'P7' })).toBeInTheDocument();
 });
 
+test('the rail sits on a raised panel and shows the assignee avatar and name', () => {
+  renderRail(issue('bza-b', { assignee: 'ada' }), undefined, fakeWrites());
+
+  const rail = document.querySelector('aside');
+  expect(rail).toHaveClass('bg-raised');
+  expect(rail).toHaveClass('rounded-[var(--radius-panel)]');
+  expect(screen.getByText('ad')).toBeInTheDocument();
+  // The full name is visible text beside the decorative (aria-hidden) avatar,
+  // so text locators resolve it as a real element rather than bare text.
+  expect(screen.getByText('ada', { exact: true })).toBeVisible();
+});
+
 test('pending writes disable every metadata control', () => {
   const writes = fakeWrites({ isPending: () => true, pending: ['bza-b'] });
   renderRail(issue('bza-b', { assignee: 'ada', labels: ['ui'] }), undefined, writes);

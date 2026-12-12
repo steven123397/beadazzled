@@ -319,13 +319,13 @@ test('the theme action applies the new theme immediately', async () => {
   light.config.theme = 'light';
   render(<App workspaceApi={fakeApi({ snapshot: async () => light })} />);
   await screen.findByRole('heading', { name: 'Settings' });
-  expect(document.documentElement.classList.contains('dark')).toBe(false);
+  expect(document.documentElement.getAttribute('data-theme')).toBe('light');
 
   fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
   await waitFor(() => expect(screen.getByText('Theme: Light')).toBeInTheDocument());
   fireEvent.click(screen.getByText('Theme: Light'));
 
-  expect(document.documentElement.classList.contains('dark')).toBe(true);
+  expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   expect(localStorage.getItem('beadazzled.theme')).toBe('dark');
 });
 

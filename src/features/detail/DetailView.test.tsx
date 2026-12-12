@@ -189,6 +189,12 @@ test('a missing id while the baseline is loading is not reported as deleted', ()
   expect(screen.queryByRole('heading', { name: 'Ticket not found' })).toBeNull();
 });
 
+test('the toolbar copy control keeps its accessible name and glyph', () => {
+  renderDetail({ target: issue('bza-b') });
+
+  expect(screen.getByRole('button', { name: 'Copy ticket id' })).toHaveTextContent('#');
+});
+
 test('the back control calls the route callback', () => {
   const { onBack } = renderDetail({ target: issue('bza-b') });
 

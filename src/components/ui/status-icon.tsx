@@ -21,7 +21,7 @@ const STATUS_ICONS: Record<string, { Icon: IconComponent; tone: string }> = {
   open: { Icon: Circle, tone: 'text-muted-foreground' },
   in_progress: { Icon: CircleDot, tone: 'text-warning' },
   blocked: { Icon: CircleSlash, tone: 'text-destructive' },
-  deferred: { Icon: CirclePause, tone: 'text-muted-foreground' },
+  deferred: { Icon: CirclePause, tone: 'text-info' },
   closed: { Icon: CircleCheck, tone: 'text-success' },
   pinned: { Icon: CircleDot, tone: 'text-primary' },
   hooked: { Icon: Link2, tone: 'text-primary' },

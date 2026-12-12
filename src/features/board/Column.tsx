@@ -7,6 +7,7 @@ import { StatusIcon } from '@/components/ui/status-icon';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { useVirtualFocus } from '@/lib/view/useVirtualFocus';
 
+import styles from './Board.module.css';
 import { Card, cardId } from './Card';
 import { COLUMN_LABEL_KEYS, type BoardColumn, type ColumnId } from './columns';
 import { isDroppableColumn } from './move';
@@ -138,18 +139,14 @@ export function Column({
       ref={setDropRef}
       data-column-id={column.id}
       aria-label={label}
-      className={`flex h-full min-h-0 w-72 shrink-0 flex-col rounded-md border bg-muted/30 ${
-        isOver
-          ? accepts
-            ? 'border-ring ring-2 ring-ring/40'
-            : 'border-destructive/50'
-          : 'border-border'
+      className={`flex h-full min-h-0 w-72 shrink-0 flex-col ${styles.column} ${
+        isOver ? (accepts ? styles.columnOver : styles.columnOverRejected) : ''
       }`}
     >
-      <header className="flex shrink-0 items-center gap-2 border-b border-border px-2 py-1.5">
+      <header className="flex shrink-0 items-center gap-2 border-b border-border px-2.5 py-1.5">
         <StatusIcon status={COLUMN_STATUS[column.id]} />
-        <h2 className="text-xs font-semibold">{label}</h2>
-        <span className="text-2xs tabular-nums text-muted-foreground">{column.cards.length}</span>
+        <h2 className="text-xs font-medium">{label}</h2>
+        <span className={styles.countPill}>{column.cards.length}</span>
       </header>
 
       {column.cards.length === 0 ? (
@@ -162,7 +159,7 @@ export function Column({
           role="list"
           aria-label={label}
           onScroll={(event) => onScrollTop?.(column.id, event.currentTarget.scrollTop)}
-          className="thin-scrollbar min-h-0 flex-1 overflow-auto p-1.5"
+          className="thin-scrollbar min-h-0 flex-1 overflow-auto p-2"
         >
           <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
             {virtualItems.map((item) => {

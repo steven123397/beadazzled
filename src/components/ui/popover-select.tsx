@@ -112,7 +112,7 @@ export function PopoverSelect({
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : undefined}
         className={cn(
-          'flex cursor-pointer list-none items-center gap-1.5 rounded-md border border-border bg-raised text-foreground shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+          'flex cursor-pointer list-none items-center gap-1.5 rounded-[10px] border border-border bg-raised text-foreground shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
           SIZE_CLASS[size],
           disabled ? 'pointer-events-none opacity-50' : 'hover:bg-hover',
           triggerClassName
@@ -123,7 +123,7 @@ export function PopoverSelect({
       </summary>
       <div
         className={cn(
-          'thin-scrollbar absolute left-0 top-full z-40 mt-1 max-h-64 w-48 overflow-auto rounded-md border border-border bg-raised p-1 shadow-popover',
+          'thin-scrollbar absolute left-0 top-full z-40 mt-1 max-h-64 w-48 overflow-auto rounded-[10px] border border-border bg-raised p-1 shadow-popover',
           panelClassName
         )}
       >
@@ -131,7 +131,7 @@ export function PopoverSelect({
           <label
             key={option.value}
             className={cn(
-              'flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm',
+              'flex items-center gap-2 rounded-[8px] px-2 py-1.5 text-sm',
               option.disabled === true
                 ? 'cursor-not-allowed opacity-50'
                 : 'cursor-pointer transition-colors hover:bg-hover'

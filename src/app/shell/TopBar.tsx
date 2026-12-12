@@ -83,15 +83,9 @@ export function TopBar({
         />
       )}
       <div className="flex-1" />
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={onOpenPalette}
-        aria-keyshortcuts="Control+K"
-        className="text-muted-foreground"
-      >
+      <Button variant="secondary" size="sm" onClick={onOpenPalette} aria-keyshortcuts="Control+K">
         {t('topbar.commandPalette')}
-        <kbd className="rounded-sm border border-border px-1 py-px font-mono text-2xs text-muted-foreground">
+        <kbd className="rounded-[4px] border border-border bg-muted px-1 py-px font-mono text-2xs text-foreground/80">
           Ctrl K
         </kbd>
       </Button>

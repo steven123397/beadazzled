@@ -53,7 +53,7 @@ export function CopyNotice({ result, variant = 'inline', className, ...props }: 
           result === null
             ? 'sr-only'
             : cn(
-                'pointer-events-none fixed bottom-8 left-1/2 z-40 -translate-x-1/2 rounded border border-border bg-raised px-3 py-1 text-xs text-foreground shadow',
+                'pointer-events-none fixed bottom-8 left-1/2 z-40 -translate-x-1/2 rounded-[10px] border border-border bg-raised px-3 py-1 text-xs text-foreground shadow-popover',
                 className
               )
         }

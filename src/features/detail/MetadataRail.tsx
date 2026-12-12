@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { Avatar } from '@/components/ui/avatar';
+import { LABEL_COLORS } from '@/components/label-chips';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DefinitionRow } from '@/components/ui/definition-row';
@@ -205,8 +207,11 @@ export function MetadataRail({
     t('detail.edit.blockedByDependencies', { ids: ids.join(', ') });
 
   return (
-    <aside aria-labelledby="detail-metadata" className="min-w-0 text-xs">
-      <h2 id="detail-metadata" className="text-sm font-semibold">
+    <aside
+      aria-labelledby="detail-metadata"
+      className="min-w-0 rounded-[var(--radius-panel)] border border-border bg-raised p-3 text-xs shadow-xs"
+    >
+      <h2 id="detail-metadata" className="text-sm font-medium text-muted-foreground">
         {t('detail.metadata.title')}
       </h2>
       <dl className="mt-2">
@@ -289,7 +294,10 @@ export function MetadataRail({
               {issue.assignee === undefined ? (
                 <span className="italic text-muted-foreground">{t('list.unassigned')}</span>
               ) : (
-                issue.assignee
+                <>
+                  <Avatar name={issue.assignee} size="sm" />
+                  <span>{issue.assignee}</span>
+                </>
               )}
               {canEdit ? (
                 <Button
@@ -312,7 +320,11 @@ export function MetadataRail({
               <span className="text-muted-foreground">{t('detail.metadata.none')}</span>
             ) : (
               issue.labels.map((label, position) => (
-                <Badge key={`${label}:${position}`} className="gap-0.5 py-0 pr-0.5">
+                <Badge
+                  key={`${label}:${position}`}
+                  color={LABEL_COLORS[position % LABEL_COLORS.length]}
+                  className="gap-0.5 py-0 pr-0.5"
+                >
                   {label}
                   {canEdit ? (
                     <IconButton
@@ -404,6 +416,7 @@ export function MetadataRail({
         <div className="mt-3 flex gap-2">
           {issue.status === 'closed' ? (
             <Button
+              variant="secondary"
               disabled={disabled}
               onClick={() => void submit(() => reopenIssue(issue.id), 'reopen', ['status'])}
             >
@@ -411,6 +424,7 @@ export function MetadataRail({
             </Button>
           ) : (
             <Button
+              variant="primary"
               disabled={disabled || !canChangeStatus(issue, 'closed', blockers).allowed}
               onClick={closeTicket}
             >

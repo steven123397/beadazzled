@@ -63,8 +63,8 @@ export function Comments({
   };
 
   return (
-    <section aria-labelledby="detail-comments" className="mt-8 border-t border-border pt-5">
-      <h2 id="detail-comments" className="text-sm font-semibold">
+    <section aria-labelledby="detail-comments" className="mt-7 border-t border-border pt-5">
+      <h2 id="detail-comments" className="text-sm font-medium text-muted-foreground">
         {t('detail.comments')}
         {ordered.length > 0 ? ` (${ordered.length})` : ''}
       </h2>
@@ -89,6 +89,7 @@ export function Comments({
 
       {onSubmit === undefined ? null : (
         <div className="mt-4">
+          {/* Arc's Textarea floor is 110px; the 3-row composer keeps its compact height. */}
           <Textarea
             id="detail-comment-input"
             aria-label={t('detail.comment.placeholder')}
@@ -98,6 +99,7 @@ export function Comments({
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onKeyDown}
             rows={3}
+            style={{ minHeight: '88px' }}
           />
           {error === null ? null : (
             <p role="alert" className="mt-1 text-xs text-destructive">
