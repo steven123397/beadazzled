@@ -20,6 +20,7 @@
   --primary-foreground: #ffffff;
   --ring: #7170ff;
   --destructive: #c4362f;
+  --destructive-foreground: #ffffff;
   --warning: #8a5a00;
   --success: #1d7a4a;
   /* Interaction surfaces: hover on chrome rows, selected/current items. */
@@ -83,6 +84,7 @@
   --ring: #7170ff;
   /* #c4362f only reaches 3.7:1 on the dark background; error text is 12px. */
   --destructive: #f87171;
+  --destructive-foreground: #08090a;
   /* The light warning/success tones are ~4.0/3.7:1 on #08090a. */
   --warning: #e5b567;
   --success: #56d364;

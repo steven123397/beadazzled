@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { contrastRatio } from '../../src/lib/theme/contrast';
 import { clearInvokeLog, installFakeBridge, invokeLog } from './fakeBridge';
 
 test('adding, opening and removing workspaces keeps the registry in sync', async ({ page }) => {
@@ -73,6 +74,39 @@ test('the remove confirmation keeps focus inside and cancels with Escape', async
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  await expect(row.getByRole('button', { name: 'Remove' })).toBeFocused();
   const calls = await invokeLog(page);
   expect(calls.filter((command) => command === 'workspace_remove')).toEqual([]);
 });
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`remove keeps its filled danger style on hover and press (${theme})`, async ({ page }) => {
+    await installFakeBridge(page, { theme });
+    await page.goto('/#/settings/workspaces');
+    await page.getByRole('button', { name: 'Remove' }).click();
+    const remove = page.getByRole('dialog').getByRole('button', { name: 'Remove' });
+    const checkContrast = async () => {
+      const [fg, bg] = await remove.evaluate(async (button) => {
+        await Promise.all(button.getAnimations().map((animation) => animation.finished));
+        // Canvas normalizes rgb() and color-mix() to the hex helper's sRGB input.
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        const hex = (color: string) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, 1, 1);
+          const bytes = ctx.getImageData(0, 0, 1, 1).data.slice(0, 3);
+          return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+        };
+        const style = getComputedStyle(button);
+        return [hex(style.color), hex(style.backgroundColor)];
+      });
+      expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    };
+    await checkContrast();
+    await remove.hover();
+    await checkContrast();
+    await page.mouse.down();
+    await checkContrast();
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+  });
+}

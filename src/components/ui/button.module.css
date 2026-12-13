@@ -6,10 +6,24 @@
   color: var(--primary-foreground);
 }
 
-.dangerFill {
-  border-color: var(--destructive);
-  background: var(--destructive);
-  color: var(--primary-foreground);
+/* Keep Arc's outlined interaction states from replacing the filled surface. */
+button.dangerFill:enabled,
+button.dangerFill:hover:enabled,
+button.dangerFill:active:enabled {
+  --danger-fill: var(--destructive);
+  border-color: var(--danger-fill);
+  background: var(--danger-fill);
+  color: var(--destructive-foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.dangerFill:hover:enabled {
+    --danger-fill: color-mix(in srgb, var(--destructive) 90%, var(--foreground));
+  }
+}
+
+button.dangerFill:active:enabled {
+  --danger-fill: color-mix(in srgb, var(--destructive) 80%, var(--foreground));
 }
 
 .subtleFill {
