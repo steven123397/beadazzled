@@ -209,9 +209,9 @@ export function MetadataRail({
   return (
     <aside
       aria-labelledby="detail-metadata"
-      className="min-w-0 rounded-[var(--radius-panel)] border border-border bg-raised p-3 text-xs shadow-xs"
+      className="min-w-0 rounded-[var(--radius-panel)] border border-border bg-raised p-3 text-xs"
     >
-      <h2 id="detail-metadata" className="text-sm font-medium text-muted-foreground">
+      <h2 id="detail-metadata" className="text-base font-semibold text-foreground">
         {t('detail.metadata.title')}
       </h2>
       <dl className="mt-2">

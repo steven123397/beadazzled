@@ -189,10 +189,24 @@ test('a missing id while the baseline is loading is not reported as deleted', ()
   expect(screen.queryByRole('heading', { name: 'Ticket not found' })).toBeNull();
 });
 
-test('the toolbar copy control keeps its accessible name and glyph', () => {
+test('the toolbar copy control keeps its accessible name and copies the current id', async () => {
   renderDetail({ target: issue('bza-b') });
 
-  expect(screen.getByRole('button', { name: 'Copy ticket id' })).toHaveTextContent('#');
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  try {
+    const button = screen.getByRole('button', { name: 'Copy ticket id' });
+    fireEvent.click(button);
+    expect(writeText).toHaveBeenCalledWith('bza-b');
+    expect(await screen.findByText('Copied')).toBeVisible();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('the toolbar keeps an unfamiliar bd priority visible', () => {
+  renderDetail({ target: issue('bza-b', { priority: 7 }) });
+  expect(screen.getAllByText('P7').length).toBeGreaterThanOrEqual(2);
 });
 
 test('the back control calls the route callback', () => {

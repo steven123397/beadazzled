@@ -26,11 +26,7 @@ export function PriorityIcon({ priority, label, className }: PriorityIconProps) 
       aria-hidden={label === undefined ? 'true' : undefined}
       className={cn(
         'size-3.5 shrink-0',
-        urgent
-          ? 'text-destructive'
-          : filled === 0
-            ? 'text-muted-foreground/60'
-            : 'text-muted-foreground',
+        urgent ? 'text-destructive' : 'text-muted-foreground',
         className
       )}
     >
@@ -42,8 +38,9 @@ export function PriorityIcon({ priority, label, className }: PriorityIconProps) 
           width="2.5"
           height={level * 3 + 1}
           rx="0.75"
-          fill="currentColor"
-          opacity={level <= filled ? 1 : 0.25}
+          fill={level <= filled ? 'currentColor' : 'none'}
+          stroke={level <= filled ? undefined : 'currentColor'}
+          strokeWidth="0.9"
         />
       ))}
     </svg>

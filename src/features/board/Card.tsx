@@ -4,28 +4,13 @@ import { Ban, GripVertical } from 'lucide-react';
 
 import type { Issue } from '@/bindings/bd';
 import { LabelChips } from '@/components/label-chips';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
-import { PriorityIcon } from '@/components/ui/priority-icon';
+import { PriorityBadge } from '@/components/ui/priority-badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { cn } from '@/lib/utils';
 
 import styles from './Board.module.css';
 import type { BoardCard, ColumnId } from './columns';
-
-/**
- * Priority pill tones, most urgent first: P0 danger, P1 warning, P2 accent,
- * P3 secondary, P4 muted. The semantic Badge variants carry these; the
- * categorical color prop would override the tone with a hue and cannot
- * express the P3/P4 neutral tiers.
- */
-const PRIORITY_VARIANTS: Record<number, BadgeVariant> = {
-  0: 'danger',
-  1: 'warning',
-  2: 'accent',
-  3: 'neutral',
-  4: 'neutral',
-};
 
 export type CardProps = {
   card: BoardCard;
@@ -78,19 +63,11 @@ export function CardBody({
   // tint the muted tone is at best marginal for small text, and the stronger
   // tone is also what marks the focused card at a glance.
   const secondary = focused ? 'text-selected-foreground' : 'text-muted-foreground';
-  const priority = Math.min(Math.max(issue.priority, 0), 4);
 
   return (
     <>
       <div className={`flex items-center gap-1.5 text-2xs ${secondary}`}>
-        <PriorityIcon priority={issue.priority} />
-        <Badge
-          pill
-          variant={PRIORITY_VARIANTS[priority]}
-          className={priority === 4 ? styles.priorityPillMuted : undefined}
-        >
-          P{issue.priority}
-        </Badge>
+        <PriorityBadge priority={issue.priority} />
         <span className="min-w-0 truncate font-mono">{issue.id}</span>
         {blocked ? (
           blockedDetail === '' ? (

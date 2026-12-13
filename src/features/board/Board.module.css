@@ -120,13 +120,6 @@
   white-space: nowrap;
 }
 
-/* P4 is the muted end of the priority scale: soften the neutral Badge tint
-   (P3 keeps the stock secondary tone). */
-.priorityPillMuted {
-  --badge-tint: 5%;
-  --badge-foreground: var(--text-muted);
-}
-
 /* ---------- Drag overlay (the source card keeps its rotate/scale) ---------- */
 
 .overlayCard {
