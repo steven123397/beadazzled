@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import type { BdStatus, WorkspaceSnapshot } from '@/bindings/bd';
 import { listPath } from '@/app/paths';
-import { EmptyState } from '@/components/arc/empty-state/empty-state';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/lib/i18n/I18nProvider';
