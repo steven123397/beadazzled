@@ -1,3 +1,5 @@
+import { ArrowUpDown, Layers, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { Issue } from '@/bindings/bd';
@@ -207,7 +209,7 @@ export const FilterBar = memo(function FilterBar({
 
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-x-1.5 gap-y-1.5 border-b border-border px-4 py-2">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-0.5 xl:gap-1">
         <Input
           ref={searchRef}
           type="search"
@@ -217,7 +219,7 @@ export const FilterBar = memo(function FilterBar({
           placeholder={t('list.filter.search')}
           value={draftQuery}
           onChange={(event) => changeQuery(event.target.value)}
-          className="w-44 xl:w-64"
+          className="w-32 lg:w-44 xl:w-56"
         />
         {listMode ? (
           <MultiSelect
@@ -252,7 +254,7 @@ export const FilterBar = memo(function FilterBar({
           onChange={(label) => updateFilter({ label })}
         />
       </div>
-      <label className="ml-3 flex items-center gap-1.5 text-sm">
+      <label className="flex items-center gap-1.5 text-sm">
         <input
           type="checkbox"
           className="size-4"
@@ -262,8 +264,10 @@ export const FilterBar = memo(function FilterBar({
         {t('list.filter.ready')}
       </label>
       {listMode ? (
-        <div className="ml-3 flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1 border-l border-border pl-2">
           <PopoverSelect
+            compactIcon={Layers}
+            panelClassName="left-auto right-0"
             label={t('list.filter.groupBy')}
             value={view.group}
             options={GROUP_VALUES.map((value) => ({
@@ -273,6 +277,8 @@ export const FilterBar = memo(function FilterBar({
             onChange={(value) => onChange({ ...view, group: value as GroupBy })}
           />
           <PopoverSelect
+            compactIcon={ArrowUpDown}
+            panelClassName="left-auto right-0"
             label={t('list.filter.sortBy')}
             value={view.sort.by}
             options={SORT_FIELDS.map((value) => ({
@@ -285,7 +291,7 @@ export const FilterBar = memo(function FilterBar({
             }}
           />
           <Button
-            variant="secondary"
+            variant="ghost"
             size="icon"
             aria-label={t('list.sort.reverse')}
             onClick={() =>
@@ -303,15 +309,18 @@ export const FilterBar = memo(function FilterBar({
           </Button>
         </div>
       ) : null}
-      <div className="ml-auto flex items-center gap-2">
+      <div className={cn('flex items-center gap-2', !listMode && 'ml-auto')}>
         {filtersActive ? (
           <Button
             variant="ghost"
             size="sm"
             onClick={clearAll}
+            aria-label={t('list.filter.clear')}
+            title={t('list.filter.clear')}
             className="h-8 text-sm text-muted-foreground"
           >
-            {t('list.filter.clear')}
+            <X aria-hidden="true" className="size-4 xl:hidden" />
+            <span className="hidden xl:inline">{t('list.filter.clear')}</span>
           </Button>
         ) : null}
         <output aria-live="polite" className="text-sm tabular-nums text-muted-foreground">
@@ -337,7 +346,14 @@ function MultiSelect({
 
   return (
     <details aria-label={label} data-filter-menu className="relative">
-      <summary className="flex h-8 cursor-pointer list-none items-center rounded-[10px] border border-border bg-raised px-2.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-hover">
+      <summary
+        className={cn(
+          'flex h-8 cursor-pointer list-none items-center rounded-[var(--radius-control)] px-1.5 xl:px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring',
+          selected.length > 0
+            ? 'bg-[var(--accent-subtle)] text-primary-text font-medium hover:bg-selected'
+            : 'text-muted-foreground hover:bg-hover hover:text-foreground'
+        )}
+      >
         {label}
         {selected.length > 0 ? ` (${selected.length})` : ''}
       </summary>

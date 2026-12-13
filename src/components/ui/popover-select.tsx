@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -19,6 +19,8 @@ export type PopoverSelectProps = {
   className?: string;
   /** Applied to the summary, for example to stretch it to a fixed width. */
   triggerClassName?: string;
+  /** Replace the selected label on narrow windows; keep the full accessible name. */
+  compactIcon?: LucideIcon;
   /** Applied to the option panel, for example to match a full-width trigger. */
   panelClassName?: string;
   /** Applied to the summary, so a screen can focus it by id. */
@@ -53,6 +55,7 @@ export function PopoverSelect({
   size = 'md',
   className,
   triggerClassName,
+  compactIcon: CompactIcon,
   panelClassName,
   id,
   disabled = false,
@@ -108,6 +111,7 @@ export function PopoverSelect({
     <details aria-label={label} ref={detailsRef} className={cn('relative inline-flex', className)}>
       <summary
         id={id}
+        title={CompactIcon ? `${label}: ${selected?.label ?? ''}` : undefined}
         aria-label={`${label}: ${selected?.label ?? ''}`}
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : undefined}
@@ -118,8 +122,17 @@ export function PopoverSelect({
           triggerClassName
         )}
       >
-        <span className="max-w-48 truncate">{selected?.label ?? label}</span>
-        <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+        {CompactIcon ? <CompactIcon aria-hidden="true" className="size-4 xl:hidden" /> : null}
+        <span className={cn('max-w-48 truncate', CompactIcon && 'hidden xl:block')}>
+          {selected?.label ?? label}
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            'size-3.5 shrink-0 text-muted-foreground',
+            CompactIcon && 'hidden xl:block'
+          )}
+        />
       </summary>
       <div
         className={cn(
