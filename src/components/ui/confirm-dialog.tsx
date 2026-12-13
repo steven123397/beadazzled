@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <Dialog
       open
@@ -35,7 +36,20 @@ export function ConfirmDialog({
         }
       }}
     >
-      <DialogContent title={title}>
+      <DialogContent
+        title={title}
+        onOpenAutoFocus={() => {
+          // This conditional dialog has no Radix trigger to restore focus to.
+          opener.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          if (opener.current?.isConnected) {
+            event.preventDefault();
+            opener.current.focus();
+          }
+        }}
+      >
         <div className="space-y-3">
           <div className="text-xs text-muted-foreground">{children}</div>
           <div className="flex justify-end gap-2">
