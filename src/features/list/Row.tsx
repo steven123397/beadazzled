@@ -77,11 +77,11 @@ export const Row = memo(function Row({
         <PriorityIcon priority={issue.priority} label={`P${issue.priority}`} className="size-4" />
       </span>
       {showType ? (
-        <span className="hidden w-16 shrink-0 truncate text-muted-foreground lg:block">
+        <span className="hidden w-16 shrink-0 truncate text-muted-foreground xl:block">
           {issue.issue_type}
         </span>
       ) : null}
-      <span className="hidden w-28 shrink-0 items-center gap-1.5 lg:flex">
+      <span className="flex w-24 shrink-0 items-center gap-1.5 text-xs lg:w-28">
         {issue.assignee === undefined ? (
           <>
             <span
@@ -99,7 +99,7 @@ export const Row = memo(function Row({
       </span>
       <LabelChips
         labels={issue.labels}
-        wrapperClassName="hidden w-36 shrink-0 items-center gap-1 overflow-hidden lg:flex xl:w-40"
+        wrapperClassName="hidden w-36 shrink-0 items-center gap-1 overflow-hidden min-[1120px]:flex xl:w-40"
         wrapperTitle={issue.labels.join(', ')}
         badgeClassName="text-2xs"
         extraClassName="text-muted-foreground"

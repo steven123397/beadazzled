@@ -138,6 +138,7 @@ export function Column({
     <section
       ref={setDropRef}
       data-column-id={column.id}
+      data-empty={column.cards.length === 0}
       aria-label={label}
       className={`flex h-full min-h-0 w-72 shrink-0 flex-col ${styles.column} ${
         isOver ? (accepts ? styles.columnOver : styles.columnOverRejected) : ''

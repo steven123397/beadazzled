@@ -107,7 +107,8 @@
    foundation values. No data-accent is set by the app: accent maps to the
    brand --primary, so foundation's per-accent blocks apply only when a
    data-accent attribute is present, which the formal app never sets. */
-:root {
+:root,
+:root[data-theme='dark'] {
   --surface: var(--card);
   --surface-raised: var(--raised);
   --surface-muted: var(--muted);
@@ -148,43 +149,7 @@
 }
 
 :root[data-theme='dark'] {
-  --surface: var(--card);
-  --surface-raised: var(--raised);
-  --surface-muted: var(--muted);
-  --text-secondary: var(--muted-foreground);
-  --text-muted: var(--muted-foreground);
-  --accent: var(--primary);
-  --accent-strong: var(--primary-text);
   --accent-subtle: color-mix(in oklab, var(--primary) 18%, transparent);
-  --accent-foreground: var(--primary-foreground);
-  --danger: var(--destructive);
-  --info: var(--primary-text);
-  --control-on: var(--primary);
-  --control-fill: var(--primary);
-  --control-glyph: var(--primary-foreground);
-  --control-thumb: var(--primary-foreground);
-  --control-thumb-on: var(--primary-foreground);
-  --control-track: var(--muted);
-  --control-track-hover: var(--border-strong);
-  --control-height-sm: var(--control-sm);
-  --control-height-md: var(--control-md);
-  --control-height-lg: 36px;
-  --text-xs: 12px;
-  --text-sm: var(--ui-font);
-  --text-base: 14px;
-  --text-lg: var(--doc-font);
-  --text-xl: 18px;
-  --text-2xl: 22px;
-  --text-field: var(--ui-font);
-  --radius-control: 10px;
-  --radius-panel: 14px;
-  --radius-surface: 14px;
-  --space-5: 16px;
-  --shadow-resting: var(--shadow-xs);
-  --shadow-raised: var(--shadow-md);
-  --shadow-floating: var(--shadow-popover);
-  --font-body: var(--font-sans);
-  --font-display: var(--font-sans);
 }
 
 @media (max-width: 640px) {

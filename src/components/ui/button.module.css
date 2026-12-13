@@ -6,6 +6,18 @@
   color: var(--primary-foreground);
 }
 
+/* Opacity would fade both the white label and its contrast against light surfaces. */
+@media (hover: hover) and (pointer: fine) {
+  button.brandPrimary:hover:enabled {
+    opacity: 1;
+    background: color-mix(in srgb, var(--primary) 90%, black);
+  }
+}
+button.brandPrimary:active:enabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--primary) 80%, black);
+}
+
 /* Keep Arc's outlined interaction states from replacing the filled surface. */
 button.dangerFill:enabled,
 button.dangerFill:hover:enabled,

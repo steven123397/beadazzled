@@ -264,3 +264,23 @@ test('scrolling the source column during a drag keeps the overlay alive', async 
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('board-drag-overlay')).toBeHidden();
 });
+
+test('compact empty columns save space and three-line titles leave room for metadata', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 600 });
+  const title = 'Long ticket title with mixed languages 长标题测试 '.repeat(4);
+  await openBoard(page, [makeIssue('bza-1', { title, assignee: 'Ada', labels: ['ui'] })]);
+  const empty = page.locator('[data-column-id="backlog"]');
+  const ready = page.locator('[data-column-id="ready"]');
+  const card = ready.getByRole('listitem');
+  await expect(card).toBeVisible();
+  expect((await empty.boundingBox())!.width).toBeLessThan((await ready.boundingBox())!.width);
+  const heading = await card.getByTitle(title).boundingBox();
+  const footer = await card.getByText('Ada').boundingBox();
+  const rect = await card.boundingBox();
+  expect(heading!.height).toBeGreaterThanOrEqual(48);
+  expect(heading!.y + heading!.height).toBeLessThanOrEqual(footer!.y);
+  expect(footer!.y + footer!.height).toBeLessThanOrEqual(rect!.y + rect!.height);
+  await expect(card.getByText('ui')).toBeInViewport({ ratio: 1 });
+});

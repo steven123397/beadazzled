@@ -115,3 +115,35 @@ test('filtering, sorting, scrolling and grouping never call bd', async ({ page }
   // toggle may reach the bridge.
   expect(await invokeLog(page)).toEqual([]);
 });
+
+for (const language of ['en', 'zh-CN'] as const) {
+  test(`compact filters keep sorting and counts on the search row (${language})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 960, height: 600 });
+    await installFakeBridge(page, { language, issues: makeIssues(1000) });
+    await page.goto('/#/w/p1/list');
+    const search = page.getByRole('searchbox');
+    await search.fill('Issue 1');
+    const count = page.locator('output');
+    await expect(count).toHaveText('111 / 1000');
+    const sort = page
+      .getByRole('group', { name: language === 'en' ? 'Sort by' : '排序' })
+      .locator('summary');
+    const row = await search.boundingBox();
+    expect(row).not.toBeNull();
+    for (const control of [sort, count]) {
+      const box = await control.boundingBox();
+      expect(box).not.toBeNull();
+      expect(Math.abs(box!.y + box!.height / 2 - row!.y - row!.height / 2)).toBeLessThan(2);
+    }
+    await sort.click();
+    await expect(page.getByRole('radio').first()).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await expect(sort).toBeFocused();
+    await page
+      .getByRole('button', { name: language === 'en' ? 'Clear filters' : '清除筛选' })
+      .click();
+    await expect(search).toHaveValue('');
+  });
+}

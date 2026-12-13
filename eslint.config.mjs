@@ -40,5 +40,22 @@ export default tseslint.config(
     files: ['vite.config.ts', 'vitest.config.ts', 'playwright.config.ts'],
     rules: { 'no-restricted-syntax': 'off' },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/components/arc/**', 'src/components/ui/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/components/arc/**', '**/components/arc/**', '**/arc/**'],
+              message: 'Import Arc primitives through components/ui.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettierConfig
 );

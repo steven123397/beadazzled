@@ -10,7 +10,7 @@ import {
 
 import { cn } from '@/lib/utils';
 
-import { buttonVariants } from './button';
+import { Button } from './button';
 
 export type MenuItemSpec = {
   id: string;
@@ -113,14 +113,15 @@ export function Menu({ label, trigger, items, align = 'start', className }: Menu
 
   return (
     <span className={cn('relative inline-flex', className)}>
-      <button
+      <Button
         ref={triggerRef}
         type="button"
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}
+        variant="ghost"
+        size="icon"
         onClick={() => setOpen((current) => !current)}
         onKeyDown={(event) => {
           if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
@@ -131,7 +132,7 @@ export function Menu({ label, trigger, items, align = 'start', className }: Menu
         }}
       >
         {trigger}
-      </button>
+      </Button>
       {open ? (
         <div
           ref={menuRef}

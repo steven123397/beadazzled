@@ -20,7 +20,7 @@ export function Dependencies({
 
   return (
     <section aria-labelledby="detail-dependencies" className="mt-7">
-      <h2 id="detail-dependencies" className="text-sm font-medium text-muted-foreground">
+      <h2 id="detail-dependencies" className="text-base font-semibold text-foreground">
         {t('detail.dependencies.title')}
       </h2>
       {blockedBy.length === 0 && blocks.length === 0 ? (

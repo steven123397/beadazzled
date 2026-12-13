@@ -186,7 +186,7 @@ export function DetailView({
   return (
     <div className="w-full pb-8">
       <div className="px-4 pt-3">
-        <DetailToolbar issue={issue} onBack={requestBack} />
+        <DetailToolbar key={issue.id} issue={issue} onBack={requestBack} />
       </div>
       <article className="mx-auto w-full max-w-[1100px] px-4 pt-3">
         <Header
@@ -326,7 +326,7 @@ function EditableSection({
   return (
     <section aria-labelledby={config.headingId} className={config.className}>
       <div className="flex items-center justify-between gap-2">
-        <h2 id={config.headingId} className="text-sm font-medium text-muted-foreground">
+        <h2 id={config.headingId} className="text-base font-semibold text-foreground">
           {config.label}
         </h2>
         {canEdit && editing === null ? (
@@ -371,7 +371,7 @@ function CollapsibleField({
 }) {
   return (
     <details className="group mt-7">
-      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-muted-foreground">
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-base font-semibold text-foreground">
         {label}
         <ChevronRight
           aria-hidden="true"

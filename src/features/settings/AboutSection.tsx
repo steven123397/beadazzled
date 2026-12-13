@@ -6,7 +6,7 @@ import appIcon from '@/assets/app-icon.svg';
 import type { BdStatus } from '@/bindings/bd';
 import { activeWorkspace, useWorkspaceContext } from '@/app/shell/WorkspaceProvider';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { useAppVersion } from '@/lib/app-version';
 import { messageOf } from '@/lib/errors';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -15,7 +15,6 @@ import { openExternal } from '@/lib/links';
 import { InfoRow } from '@/components/ui/definition-row';
 import { useTheme } from '@/lib/theme/ThemeProvider';
 import { checkForUpdate, getUpdateState, installUpdate, subscribeUpdate } from '@/lib/updates';
-import { cn } from '@/lib/utils';
 
 import { LANGUAGE_LABELS, THEME_LABELS } from './labels';
 import { SettingsSection } from './SettingsSection';
@@ -153,7 +152,7 @@ export function AboutSection() {
           {LINKS.map((link) => (
             <li key={link.href} className="flex items-center justify-between gap-4 px-3 py-2">
               <span className="text-xs">{t(link.labelKey)}</span>
-              <a
+              <ButtonLink
                 href={link.href}
                 onClick={(event) => {
                   // Always handled here: a plain anchor would navigate the
@@ -161,11 +160,10 @@ export function AboutSection() {
                   event.preventDefault();
                   void openLink(link.href);
                 }}
-                className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
               >
                 {link.label}
                 <ExternalLink aria-hidden="true" className="size-3.5 text-muted-foreground" />
-              </a>
+              </ButtonLink>
             </li>
           ))}
         </ul>

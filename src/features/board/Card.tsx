@@ -4,28 +4,13 @@ import { Ban, GripVertical } from 'lucide-react';
 
 import type { Issue } from '@/bindings/bd';
 import { LabelChips } from '@/components/label-chips';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
-import { PriorityIcon } from '@/components/ui/priority-icon';
+import { PriorityBadge } from '@/components/ui/priority-badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { cn } from '@/lib/utils';
 
 import styles from './Board.module.css';
 import type { BoardCard, ColumnId } from './columns';
-
-/**
- * Priority pill tones, most urgent first: P0 danger, P1 warning, P2 accent,
- * P3 secondary, P4 muted. The semantic Badge variants carry these; the
- * categorical color prop would override the tone with a hue and cannot
- * express the P3/P4 neutral tiers.
- */
-const PRIORITY_VARIANTS: Record<number, BadgeVariant> = {
-  0: 'danger',
-  1: 'warning',
-  2: 'accent',
-  3: 'neutral',
-  4: 'neutral',
-};
 
 export type CardProps = {
   card: BoardCard;
@@ -78,19 +63,11 @@ export function CardBody({
   // tint the muted tone is at best marginal for small text, and the stronger
   // tone is also what marks the focused card at a glance.
   const secondary = focused ? 'text-selected-foreground' : 'text-muted-foreground';
-  const priority = Math.min(Math.max(issue.priority, 0), 4);
 
   return (
     <>
       <div className={`flex items-center gap-1.5 text-2xs ${secondary}`}>
-        <PriorityIcon priority={issue.priority} />
-        <Badge
-          pill
-          variant={PRIORITY_VARIANTS[priority]}
-          className={priority === 4 ? styles.priorityPillMuted : undefined}
-        >
-          P{issue.priority}
-        </Badge>
+        <PriorityBadge priority={issue.priority} />
         <span className="min-w-0 truncate font-mono">{issue.id}</span>
         {blocked ? (
           blockedDetail === '' ? (
@@ -122,18 +99,22 @@ export function CardBody({
         {dragHandle}
       </div>
 
-      <p className="mt-[5px] line-clamp-2 text-sm font-medium leading-snug" title={issue.title}>
+      <p
+        className="mt-1 line-clamp-3 wrap-anywhere text-sm font-medium leading-[17px]"
+        title={issue.title}
+      >
         {issue.title}
       </p>
 
-      <div className="mt-auto flex items-center gap-1 overflow-hidden pt-2">
+      <div className="mt-auto flex shrink-0 items-center gap-1 overflow-hidden pt-1">
         <LabelChips
           labels={issue.labels}
           badgeClassName="truncate"
           extraClassName={`text-2xs ${secondary}`}
         />
         <span
-          className={`ml-auto shrink-0 truncate text-2xs ${secondary} ${
+          title={issue.assignee}
+          className={`ml-auto max-w-1/2 shrink-0 truncate text-2xs ${secondary} ${
             issue.assignee === undefined ? 'italic' : ''
           }`}
         >

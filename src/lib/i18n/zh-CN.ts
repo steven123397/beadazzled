@@ -206,6 +206,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   'shortcut.settings': '前往设置',
   'shortcut.back': '返回列表',
 
+  'palette.move': '选择',
+  'palette.run': '执行',
   'palette.title': '命令面板',
   'palette.placeholder': '搜索命令与票',
   'palette.empty': '没有匹配的命令',

@@ -64,7 +64,7 @@ export function Comments({
 
   return (
     <section aria-labelledby="detail-comments" className="mt-7 border-t border-border pt-5">
-      <h2 id="detail-comments" className="text-sm font-medium text-muted-foreground">
+      <h2 id="detail-comments" className="text-base font-semibold text-foreground">
         {t('detail.comments')}
         {ordered.length > 0 ? ` (${ordered.length})` : ''}
       </h2>

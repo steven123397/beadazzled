@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/arc/skeleton/skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
 /** Busy placeholder for work that is loading; never an empty list or a blank pane. */

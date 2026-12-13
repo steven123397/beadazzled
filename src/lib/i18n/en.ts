@@ -206,6 +206,8 @@ export const en = {
   'shortcut.settings': 'Go to Settings',
   'shortcut.back': 'Back to List',
 
+  'palette.move': 'Navigate',
+  'palette.run': 'Run',
   'palette.title': 'Command palette',
   'palette.placeholder': 'Search commands and tickets',
   'palette.empty': 'No matching commands',

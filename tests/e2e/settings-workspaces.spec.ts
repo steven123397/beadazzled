@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 import { contrastRatio } from '../../src/lib/theme/contrast';
 import { clearInvokeLog, installFakeBridge, invokeLog } from './fakeBridge';
@@ -79,34 +79,51 @@ test('the remove confirmation keeps focus inside and cancels with Escape', async
   expect(calls.filter((command) => command === 'workspace_remove')).toEqual([]);
 });
 
+async function checkContrast(control: Locator) {
+  const [fg, bg] = await control.evaluate(async (button) => {
+    await Promise.all(button.getAnimations().map((animation) => animation.finished));
+    // Canvas normalizes rgb() and color-mix() to the hex helper's sRGB input.
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    const hex = (color: string) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const bytes = ctx.getImageData(0, 0, 1, 1).data.slice(0, 3);
+      return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    };
+    const style = getComputedStyle(button);
+    return [hex(style.color), hex(style.backgroundColor)];
+  });
+  expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test(`remove keeps its filled danger style on hover and press (${theme})`, async ({ page }) => {
     await installFakeBridge(page, { theme });
     await page.goto('/#/settings/workspaces');
     await page.getByRole('button', { name: 'Remove' }).click();
     const remove = page.getByRole('dialog').getByRole('button', { name: 'Remove' });
-    const checkContrast = async () => {
-      const [fg, bg] = await remove.evaluate(async (button) => {
-        await Promise.all(button.getAnimations().map((animation) => animation.finished));
-        // Canvas normalizes rgb() and color-mix() to the hex helper's sRGB input.
-        const ctx = document.createElement('canvas').getContext('2d')!;
-        const hex = (color: string) => {
-          ctx.fillStyle = color;
-          ctx.fillRect(0, 0, 1, 1);
-          const bytes = ctx.getImageData(0, 0, 1, 1).data.slice(0, 3);
-          return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-        };
-        const style = getComputedStyle(button);
-        return [hex(style.color), hex(style.backgroundColor)];
-      });
-      expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
-    };
-    await checkContrast();
+    await checkContrast(remove);
     await remove.hover();
-    await checkContrast();
+    await checkContrast(remove);
     await page.mouse.down();
-    await checkContrast();
+    await checkContrast(remove);
     await page.keyboard.press('Escape');
+    await page.mouse.up();
+  });
+  test(`primary action keeps an opaque readable fill (${theme})`, async ({ page }) => {
+    await installFakeBridge(page, { theme, active: false });
+    await page.goto('/#/w/missing/list');
+    await page.locator('#workspace-path').fill('/repo/example');
+    const add = page.locator('button[type="submit"]');
+    await expect(add).toBeEnabled();
+    await checkContrast(add);
+    await add.hover();
+    await checkContrast(add);
+    await expect(add).toHaveCSS('opacity', '1');
+    await page.mouse.down();
+    await checkContrast(add);
+    await expect(add).toHaveCSS('opacity', '1');
+    await page.mouse.move(0, 0);
     await page.mouse.up();
   });
 }

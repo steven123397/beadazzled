@@ -95,7 +95,7 @@ export function Editor({
           disabled={disabled || busy}
           onChange={(event) => setDraft(event.target.value)}
           rows={12}
-          className="font-mono leading-relaxed"
+          monospace
         />
       ) : (
         <Input
@@ -103,7 +103,7 @@ export function Editor({
           value={draft}
           disabled={disabled || busy}
           onChange={(event) => setDraft(event.target.value)}
-          className="h-control-md"
+          controlSize="md"
         />
       )}
 

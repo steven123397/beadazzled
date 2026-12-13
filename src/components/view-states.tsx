@@ -4,7 +4,7 @@ import { Inbox, TriangleAlert } from 'lucide-react';
 
 import type { Issue, SyncState } from '@/bindings/bd';
 import { issuePath } from '@/app/paths';
-import { EmptyState as ArcEmptyState } from '@/components/arc/empty-state/empty-state';
+import { EmptyState as EmptyPanel } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { StateBadge } from '@/components/ui/state-badge';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -58,7 +58,7 @@ export function StateScreen({
           className
         )}
       >
-        <ArcEmptyState icon={icon} title={title} description={body ?? ''} action={children} />
+        <EmptyPanel icon={icon} title={title} description={body ?? ''} action={children} />
       </div>
     );
   }

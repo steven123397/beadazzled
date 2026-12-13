@@ -4,8 +4,8 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { SearchX } from 'lucide-react';
 
 import type { Issue, SyncState } from '@/bindings/bd';
-import { EmptyState as ArcEmptyState } from '@/components/arc/empty-state/empty-state';
-import { Skeleton } from '@/components/arc/skeleton/skeleton';
+import { EmptyState as EmptyPanel } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { FilterBar } from '@/components/filter-bar';
 import {
@@ -307,7 +307,7 @@ export function ListView({ projectId, issues, syncState = HEALTHY, onRefresh }: 
       className="flex h-full min-h-0 flex-col"
     >
       <header className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2">
-        <h1 className="text-base font-semibold">{t('nav.list')}</h1>
+        <h1 className="text-xl font-semibold">{t('nav.list')}</h1>
       </header>
       {total > 0 ? (
         <FilterBar
@@ -423,7 +423,7 @@ function NoMatchState({ onClear }: { onClear: () => void }) {
   const { t } = useI18n();
   return (
     <div className="grid flex-1 place-items-center p-6">
-      <ArcEmptyState
+      <EmptyPanel
         icon={<SearchX aria-hidden="true" className="size-6" />}
         title={t('list.state.noMatch.title')}
         description={t('list.state.noMatch.body')}
