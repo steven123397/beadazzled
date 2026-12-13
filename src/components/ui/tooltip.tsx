@@ -7,12 +7,6 @@ export type TooltipProps = {
   label: string;
   /** Where the bubble sits relative to the trigger. */
   side?: 'bottom' | 'right';
-  /**
-   * Kept for API compatibility. Arc opens after its own 250ms delay (and
-   * instantly within the skip window after another tooltip), so a custom
-   * delay is no longer honoured.
-   */
-  delayMs?: number;
   /** Applied to the wrapper; use `block w-full` for full-width children. */
   className?: string;
   children: ReactElement<{ 'aria-describedby'?: string }>;

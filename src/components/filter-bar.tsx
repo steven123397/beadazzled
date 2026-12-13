@@ -210,17 +210,18 @@ export const FilterBar = memo(function FilterBar({
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-x-1.5 gap-y-1.5 border-b border-border px-4 py-2">
       <div className="flex flex-wrap items-center gap-0.5 xl:gap-1">
-        <Input
-          ref={searchRef}
-          type="search"
-          controlSize="md"
-          aria-label={t('list.filter.search')}
-          aria-keyshortcuts="/"
-          placeholder={t('list.filter.search')}
-          value={draftQuery}
-          onChange={(event) => changeQuery(event.target.value)}
-          className="w-32 lg:w-44 xl:w-56"
-        />
+        <div className="w-32 lg:w-44 xl:w-56">
+          <Input
+            ref={searchRef}
+            type="search"
+            controlSize="md"
+            aria-label={t('list.filter.search')}
+            aria-keyshortcuts="/"
+            placeholder={t('list.filter.search')}
+            value={draftQuery}
+            onChange={(event) => changeQuery(event.target.value)}
+          />
+        </div>
         {listMode ? (
           <MultiSelect
             label={t('list.filter.status')}

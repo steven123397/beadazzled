@@ -113,7 +113,8 @@ export function Welcome() {
             placeholder={t('welcome.pathPlaceholder')}
             spellCheck={false}
             controlSize="md"
-            className="min-w-0 flex-1 font-mono text-xs"
+            monospace
+            className="min-w-0 flex-1"
           />
           <Button
             type="submit"

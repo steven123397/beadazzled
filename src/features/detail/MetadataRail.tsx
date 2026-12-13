@@ -373,7 +373,7 @@ export function MetadataRail({
                     cancelLabels();
                   }
                 }}
-                className="h-control-md"
+                controlSize="md"
               />
               <div className="mt-2 flex items-center gap-2">
                 <Button
