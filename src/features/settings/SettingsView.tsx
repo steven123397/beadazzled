@@ -41,17 +41,12 @@ function isSection(value: string | undefined): value is Section {
   return value !== undefined && (SECTIONS as readonly string[]).includes(value);
 }
 
-/**
- * Settings-local section nav: the active section gets a soft accent tint
- * with an inset accent-mix hairline, so the shared shell nav-link contract
- * (and its selected surface) stays untouched.
- */
 function settingsNavLinkClass(isActive: boolean): string {
   return cn(
-    'flex h-control-sm w-full items-center rounded-[var(--radius-control)] px-2 text-sm transition-colors',
+    'flex h-8 w-full items-center border-l-2 pl-3 text-sm transition-colors',
     isActive
-      ? 'bg-[var(--accent-subtle)] font-medium text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_30%,transparent)]'
-      : 'text-muted-foreground hover:bg-hover hover:text-foreground'
+      ? 'border-primary font-medium text-primary-text'
+      : 'border-transparent text-muted-foreground hover:bg-hover hover:text-foreground'
   );
 }
 
@@ -70,12 +65,12 @@ export function SettingsView() {
   const Current = SECTION_VIEWS[section];
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl gap-8 p-8">
-      <nav aria-label={t('settings.sections')} className="w-40 shrink-0">
-        <h1 id="settings-title" className="px-2 text-xl font-semibold">
+    <div className="mx-auto flex w-full max-w-[960px] gap-8 px-6 py-6 xl:gap-12">
+      <nav aria-label={t('settings.sections')} className="w-32 shrink-0 xl:w-40">
+        <h1 id="settings-title" className="pl-3 text-xl font-semibold">
           {t('nav.settings')}
         </h1>
-        <ul className="mt-3 flex flex-col gap-0.5">
+        <ul className="mt-4 flex flex-col">
           {SECTIONS.map((key) => (
             <li key={key}>
               <NavLink

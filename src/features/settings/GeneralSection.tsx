@@ -21,8 +21,8 @@ export function GeneralSection() {
 
   return (
     <SettingsSection id="settings-general" title={t('settings.general')}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t('settings.language')}>
+      <div className="divide-y divide-border border-y border-border">
+        <Field label={t('settings.language')} description={t('settings.language.description')}>
           <PopoverSelect
             label={t('settings.language')}
             value={language}
@@ -37,7 +37,7 @@ export function GeneralSection() {
             panelClassName="w-full"
           />
         </Field>
-        <Field label={t('settings.theme')}>
+        <Field label={t('settings.theme')} description={t('settings.theme.description')}>
           <PopoverSelect
             label={t('settings.theme')}
             value={preference}
@@ -62,11 +62,21 @@ export function GeneralSection() {
   );
 }
 
-/** A stacked field: the caption sits above a full-width control. */
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({
+  label,
+  description,
+  children,
+}: {
+  label: string;
+  description: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex flex-col gap-1 text-xs">
-      <span className="text-muted-foreground">{label}</span>
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(9rem,36%)] items-center gap-5 py-4">
+      <div>
+        <p className="text-base font-medium">{label}</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
+      </div>
       {children}
     </div>
   );

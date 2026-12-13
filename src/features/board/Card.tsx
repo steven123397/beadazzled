@@ -99,18 +99,22 @@ export function CardBody({
         {dragHandle}
       </div>
 
-      <p className="mt-[5px] line-clamp-2 text-sm font-medium leading-snug" title={issue.title}>
+      <p
+        className="mt-1 line-clamp-3 wrap-anywhere text-sm font-medium leading-[17px]"
+        title={issue.title}
+      >
         {issue.title}
       </p>
 
-      <div className="mt-auto flex items-center gap-1 overflow-hidden pt-2">
+      <div className="mt-auto flex shrink-0 items-center gap-1 overflow-hidden pt-1">
         <LabelChips
           labels={issue.labels}
           badgeClassName="truncate"
           extraClassName={`text-2xs ${secondary}`}
         />
         <span
-          className={`ml-auto shrink-0 truncate text-2xs ${secondary} ${
+          title={issue.assignee}
+          className={`ml-auto max-w-1/2 shrink-0 truncate text-2xs ${secondary} ${
             issue.assignee === undefined ? 'italic' : ''
           }`}
         >

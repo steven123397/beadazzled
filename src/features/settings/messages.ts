@@ -9,6 +9,9 @@ export const settingsEn = {
   'settings.general': 'General',
   'settings.language': 'Language',
   'settings.theme': 'Theme',
+  'settings.language.description':
+    'Changes the interface language immediately. Ticket content stays as written.',
+  'settings.theme.description': 'Choose light or dark, or follow the Windows color mode.',
   'settings.saveFailed': 'Applied for this session, but saving failed: {error}',
 
   'settings.bd': 'bd',
@@ -119,6 +122,8 @@ export const settingsZhCN: Record<SettingsMessageKey, string> = {
   'settings.general': '通用',
   'settings.language': '语言',
   'settings.theme': '主题',
+  'settings.language.description': '切换后界面立即更新，票据内容保持原文。',
+  'settings.theme.description': '选择浅色或深色，也可以跟随 Windows 的颜色模式。',
   'settings.saveFailed': '本次会话已生效，但保存失败：{error}',
 
   'settings.bd': 'bd',

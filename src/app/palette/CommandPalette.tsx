@@ -85,9 +85,11 @@ export function CommandPalette({
         <div className={styles.footer}>
           <span className={styles.hint}>
             <kbd className={styles.kbd}>↑↓</kbd>
+            {t('palette.move')}
           </span>
           <span className={styles.hint}>
             <kbd className={styles.kbd}>↵</kbd>
+            {t('palette.run')}
           </span>
           <span className={styles.hint}>
             <kbd className={styles.kbd}>Esc</kbd>
